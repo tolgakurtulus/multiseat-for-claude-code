@@ -2,7 +2,7 @@
   "name": "multiseat-for-claude-code-vscode",
   "displayName": "Multiseat for Claude Code",
   "description": "Switch between multiple Claude Code accounts without signing out. Unofficial; not affiliated with Anthropic.",
-  "version": "0.1.3",
+  "version": "0.1.1",
   "publisher": "tolgakurtulus",
   "icon": "images/icon.png",
   "private": true,
