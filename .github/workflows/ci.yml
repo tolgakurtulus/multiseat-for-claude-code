@@ -52,7 +52,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm build
-      - run: pnpm --filter multiseat-for-claude-code pack --pack-destination ../../artifacts
+      - run: mkdir -p artifacts
+      - run: pnpm --filter multiseat-for-claude-code pack --pack-destination "$PWD/artifacts"
       - run: pnpm --filter multiseat-for-claude-code-vscode run package
       - run: mv packages/vscode/*.vsix artifacts/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
