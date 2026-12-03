@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.1
+
+- Documentation: step-by-step install and usage guide for VS Code, with the exact prompts and messages, plus the same walkthrough from the terminal (English and Turkish).
+- README now matches reality: the extension is on the Marketplace; the CLI is built from source until it is on npm.
+
+## 0.1.0
 
 - First public version: CLI (`multiseat`) and VS Code extension.
 - Per-account choice of shared or isolated sessions, with safe conversions.

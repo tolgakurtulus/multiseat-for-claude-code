@@ -1,6 +1,6 @@
 {
   "name": "multiseat-for-claude-code",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unofficial tool to switch between multiple Claude Code accounts without signing out. Not affiliated with Anthropic.",
   "type": "module",
   "bin": {

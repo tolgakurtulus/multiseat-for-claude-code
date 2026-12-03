@@ -13,27 +13,89 @@ Each account keeps its own login in its own folder, so switching never signs you
 
 ## Install
 
-**CLI** (Node.js 20+):
+### VS Code extension (recommended)
+
+1. Open VS Code and go to **Extensions** (`Cmd+Shift+X` on macOS, `Ctrl+Shift+X` on Windows/Linux).
+2. Search for **Multiseat for Claude Code** (publisher *Tolga Kurtuluş*) and click **Install**. You can also run `ext install tolgakurtulus.multiseat-for-claude-code-vscode` in the Command Palette's quick-open (`Cmd/Ctrl+P`), or open the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode).
+3. VS Code asks **"Do you trust the publisher?"**. New publishers show *not verified* until they prove ownership of a domain, so this is expected. The full source is on GitHub; check it first if you like, then choose **Trust Publisher & Install**.
+
+You also need the official **Claude Code** extension, which Multiseat configures but does not replace.
+
+### Command-line tool (optional)
+
+Node.js 20+. It is not on npm yet, so for now build it from source:
 
 ```sh
-npm install -g multiseat-for-claude-code   # pending: available after the first release
+git clone https://github.com/tolgakurtulus/multiseat-for-claude-code.git
+cd multiseat-for-claude-code
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm build
+pnpm --filter multiseat-for-claude-code pack --pack-destination "$PWD"
+npm install -g ./multiseat-for-claude-code-*.tgz
 multiseat --help
 ```
 
-**VS Code extension:** install the `.vsix` from the releases page (*Extensions view → … → Install from VSIX*). Marketplace listing: coming soon.
+## Step by step in VS Code
 
-> Not published yet: until the first release, build from source (see *Development*).
+This walkthrough adds a second account called `work` and switches to it and back. Nothing here signs you out of anything.
 
-## Quick start
+**1. Find the status-bar item.** After installing, the bottom-left of the window shows an account icon and the name of the active account, `default` at first. Click it any time to switch.
+
+**2. Add an account.** Open the Command Palette (`Cmd/Ctrl+Shift+P`) and run **Multiseat: Add Account**.
+- Type a short name, for example `work` (letters, digits, `-` and `_`).
+- Choose how the account stores conversations: **Shared sessions** (same history and memory as your default account, recommended) or **Separate sessions** (its own private history). You can change this later.
+- A message says *Added "work". Switch to it now?* Click **Switch**.
+
+**3. Reload the window.** A message asks *Reload the window to apply?* Click **Reload Window**. A reload interrupts any running Claude Code conversation in that window, which is why you are asked first. (Choose **Later** to keep working and reload yourself.)
+
+**4. Sign in once.** In the Claude Code panel run `/login` and sign in with the account you want to use for `work`. You only do this the first time; the login is kept in that account's own folder.
+
+**5. Switch back and forth.** Click the account name in the status bar, pick an account from the list (the active one has a check mark, and your e-mail address is shown if the account has logged in), and reload. You are still signed in to every account.
+
+**6. Check that everything is healthy.** Run **Multiseat: Check Setup (Doctor)**. It prints a report in the *Multiseat* output panel and shows *no problems found* when all is well.
+
+Other commands in the Command Palette: **Multiseat: Change Session Sharing for an Account** and **Multiseat: Switch Account in All Profiles and Editors** (for several profiles or editors, such as Cursor).
+
+> VS Code profiles do not share settings, so Multiseat updates the profile you are in. If you use several profiles, either switch in each one or use *Switch Account in All Profiles and Editors*.
+
+## The same from the terminal
+
+```text
+$ multiseat add work
+Added "work" -> ~/.claude-work  [sessions: shared]
+Next: multiseat use work, reload the VS Code window, then run /login in Claude Code.
+
+$ multiseat list
+* default        ~/.claude       you@example.com
+  work           ~/.claude-work  [sessions: shared]
+
+$ multiseat use work
+updated       Code / global
+Active account: work
+Now reload VS Code: Cmd/Ctrl+Shift+P -> Developer: Reload Window
+
+$ multiseat status
+Active account: work
+  Code / global: work
+
+$ multiseat doctor
+ok    Registry OK (1 account(s)): ~/.config/claude-multiseat/accounts.json
+ok    Editors: Code
+ok    All settings files agree on the active account
+ok    No problems found
+
+$ multiseat use default        # back to your first account, still signed in
+```
+
+To run Claude Code in a terminal as one account, without touching VS Code: `multiseat run work`, or `eval "$(multiseat env work)"` and then `claude`.
+
+## Quick reference
 
 ```sh
 multiseat add work              # creates ~/.claude-work (sessions shared with your default account)
-multiseat use work              # points VS Code at that account
-# VS Code: Cmd/Ctrl+Shift+P -> "Developer: Reload Window", then run /login once in Claude Code
-multiseat use default           # back to your original account — still signed in
+multiseat use work              # points VS Code at that account (then reload the window, /login once)
+multiseat use default           # back to your original account
 ```
-
-In VS Code, click the account name in the status bar instead. The extension asks before reloading, because a reload interrupts a running Claude Code session.
 
 ## Sessions: shared or separate
 
