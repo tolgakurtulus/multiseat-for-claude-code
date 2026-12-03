@@ -4,7 +4,7 @@
   "description": "Unofficial tool to switch between multiple Claude Code accounts without signing out. Not affiliated with Anthropic.",
   "type": "module",
   "bin": {
-    "multiseat": "./dist/cli.js"
+    "multiseat": "dist/cli.js"
   },
   "files": [
     "dist/cli.js",
@@ -33,6 +33,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tolgakurtulus/multiseat-for-claude-code.git"
+    "url": "git+https://github.com/tolgakurtulus/multiseat-for-claude-code.git"
   }
 }
