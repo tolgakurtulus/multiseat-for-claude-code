@@ -178,6 +178,7 @@ Run `multiseat doctor`. It checks the registry, links, permissions and whether y
 
 Created and maintained by **Tolga Kurtuluş** ([portfolio](https://tolgakurtulus.github.io/Portfolio/) · [GitHub](https://github.com/tolgakurtulus)).
 
+- General questions or collaboration: tolgakurtulus.dev@gmail.com
 - Found a bug or have an idea? [Open an issue](https://github.com/tolgakurtulus/multiseat-for-claude-code/issues).
 - Security problem? Please use the private reporting described in [SECURITY.md](SECURITY.md), not a public issue.
 
