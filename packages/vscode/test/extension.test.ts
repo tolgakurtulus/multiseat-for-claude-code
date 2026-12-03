@@ -47,7 +47,7 @@ describe("logic", () => {
     expect(workspaceOverride({ workspaceFolderValue: [{ name: "CLAUDE_CONFIG_DIR", value: "/x" }], workspaceValue: [{ name: "CLAUDE_CONFIG_DIR", value: "/y" }] })).toBe("folder");
     expect(activeAccountName(sb.env, { version: 1, accounts: { w: { dir: "/d/w", sessions: "shared", shareConfig: true } } }, { globalValue: [{ name: "CLAUDE_CONFIG_DIR", value: "/d/w" }] })).toBe("w");
     expect(activeAccountName(sb.env, { version: 1, accounts: {} }, {})).toBe("default");
-    expect(statusText("default", false)).toBe("$(account) default");
+    expect(statusText("default", false)).toBe("$(arrow-swap) default");
     expect(statusText("w", true)).toBe("$(warning) w");
   });
   it("pickItems marks the active account and shows e-mail only when asked", () => {
@@ -73,7 +73,7 @@ describe("extension", () => {
   it("registers every command, shows the default account in the status bar", () => {
     activate(ctx() as never);
     expect([...state.commands.keys()].sort()).toEqual(["multiseat.add", "multiseat.doctor", "multiseat.sessions", "multiseat.switch", "multiseat.switchAll"]);
-    expect(state.bar).toMatchObject({ text: "$(account) default", shown: true, command: "multiseat.switch" });
+    expect(state.bar).toMatchObject({ text: "$(arrow-swap) default", shown: true, command: "multiseat.switch" });
   });
   it("add -> switch -> reload prompt -> switch back (every profile written through the core)", async () => {
     activate(ctx() as never);
@@ -87,13 +87,13 @@ describe("extension", () => {
     expect(readConfigDir(fs.readFileSync(sb.profileSettings, "utf8"))).toBe(dir); // every profile, not just the current one
     expect(currentAccount(sb.env)).toBe("work");
     expect(state.executed).toEqual(["workbench.action.reloadWindow"]);
-    expect(state.bar.text).toBe("$(account) work");
+    expect(state.bar.text).toBe("$(arrow-swap) work");
     expect(state.updates).toEqual([]); // settings are written through the core, never via workspace/global API
 
     // VS Code notices the settings file change and reloads its configuration (the mock does it by hand)
     state.user.set(KEY, [{ name: "CLAUDE_CONFIG_DIR", value: dir }]);
     state.configListeners.forEach((l) => l({ affectsConfiguration: (k: string) => KEY.startsWith(k) }));
-    expect(state.bar.text).toBe("$(account) work");
+    expect(state.bar.text).toBe("$(arrow-swap) work");
 
     // switch back to default through the picker
     state.buttons.push("Later");
@@ -103,7 +103,7 @@ describe("extension", () => {
     expect(readConfigDir(fs.readFileSync(sb.profileSettings, "utf8"))).toBeNull();
     expect(currentAccount(sb.env)).toBe("default");
     expect(state.executed).toHaveLength(1); // "Later" does not reload
-    expect(state.bar.text).toBe("$(account) default");
+    expect(state.bar.text).toBe("$(arrow-swap) default");
   });
   it("preserves the user's other environment variables when switching", async () => {
     fs.writeFileSync(sb.settings, `{\n  "${KEY}": [{ "name": "FOO", "value": "bar" }]\n}\n`);

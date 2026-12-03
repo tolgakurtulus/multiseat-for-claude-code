@@ -66,7 +66,7 @@ Steps:
 
 This walkthrough adds a second account called `work` and switches to it and back. Nothing here signs you out of anything.
 
-**1. Find the status-bar item.** After installing, the bottom-left of the window shows an account icon and the name of the active account, `default` at first. Click it any time to switch.
+**1. Find the status-bar item.** After installing, the bottom-left of the window shows a swap-arrows icon and the name of the active account, `default` at first. Click it any time to switch.
 
 **2. Add an account.** Open the Command Palette (`Cmd/Ctrl+Shift+P`) and run **Multiseat: Add Account**.
 - Type a short name, for example `work` (letters, digits, `-` and `_`).

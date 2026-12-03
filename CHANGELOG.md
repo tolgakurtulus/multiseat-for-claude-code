@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Status bar: the account item now uses the swap-arrows icon, matching the extension logo.
+
 ## 0.1.2
 
 - A copy-paste prompt in the README that lets Claude Code install and set everything up for you (asks before changing anything, never touches credentials).

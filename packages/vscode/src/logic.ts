@@ -45,5 +45,5 @@ export function pickItems(accounts: AccountInfo[], showEmail: boolean): PickItem
 }
 
 export function statusText(active: string, overridden: boolean): string {
-  return `${overridden ? "$(warning)" : "$(account)"} ${active === DEFAULT_ACCOUNT ? "default" : active}`;
+  return `${overridden ? "$(warning)" : "$(arrow-swap)"} ${active === DEFAULT_ACCOUNT ? "default" : active}`;
 }
