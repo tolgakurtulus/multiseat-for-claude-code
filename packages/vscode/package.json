@@ -1,0 +1,82 @@
+{
+  "name": "multiseat-for-claude-code-vscode",
+  "displayName": "Multiseat for Claude Code",
+  "description": "Switch between multiple Claude Code accounts without signing out. Unofficial; not affiliated with Anthropic.",
+  "version": "0.1.0",
+  "publisher": "CHANGE-ME-publisher",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Account switching writes only to your user settings, but a workspace can override the Claude config directory. In untrusted workspaces Multiseat only reads and warns."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "multiseat.switch",
+        "title": "Multiseat: Switch Claude Code Account"
+      },
+      {
+        "command": "multiseat.switchAll",
+        "title": "Multiseat: Switch Account in All Profiles and Editors"
+      },
+      {
+        "command": "multiseat.add",
+        "title": "Multiseat: Add Account"
+      },
+      {
+        "command": "multiseat.sessions",
+        "title": "Multiseat: Change Session Sharing for an Account"
+      },
+      {
+        "command": "multiseat.doctor",
+        "title": "Multiseat: Check Setup (Doctor)"
+      }
+    ],
+    "configuration": {
+      "title": "Multiseat for Claude Code",
+      "properties": {
+        "multiseat.confirmReload": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Ask before reloading the window after switching accounts. Reloading interrupts any running Claude Code session in this window."
+        },
+        "multiseat.showEmail": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show each account's e-mail address in the picker. Only the e-mail field of `.claude.json` is read; credentials are never opened."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository",
+    "prepackage": "node ../../scripts/copy-readme.mjs ."
+  },
+  "devDependencies": {
+    "@multiseat/core": "workspace:*",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^4.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tolgakurtulus/multiseat-for-claude-code.git"
+  }
+}

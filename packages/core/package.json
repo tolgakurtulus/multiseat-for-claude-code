@@ -1,0 +1,11 @@
+{
+  "name": "@multiseat/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "jsonc-parser": "^3.3.1"
+  }
+}

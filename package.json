@@ -1,0 +1,29 @@
+{
+  "name": "multiseat-for-claude-code-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/cli --filter ./packages/vscode run build",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "package:vsix": "pnpm --filter ./packages/vscode run package"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.146.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "minimatch": ">=11.0.8"
+    }
+  }
+}

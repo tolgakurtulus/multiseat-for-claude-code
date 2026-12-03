@@ -1,0 +1,26 @@
+{
+  "name": "multiseat-for-claude-code",
+  "version": "0.1.0",
+  "description": "Unofficial tool to switch between multiple Claude Code accounts without signing out. Not affiliated with Anthropic.",
+  "type": "module",
+  "bin": {
+    "multiseat": "./dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node ../../scripts/copy-readme.mjs ."
+  },
+  "devDependencies": {
+    "@multiseat/core": "workspace:*"
+  }
+}

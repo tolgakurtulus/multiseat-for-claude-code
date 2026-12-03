@@ -1,0 +1,43 @@
+name: Release
+
+# Publishing is manual and gated: push a tag like v0.1.0, then approve the "release" environment.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release # require manual approval in repo settings
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm coverage
+      - name: Publish to npm (with provenance)
+        run: pnpm --filter multiseat-for-claude-code publish --access public --provenance --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Build the exact .vsix that gets published
+        run: pnpm --filter multiseat-for-claude-code-vscode run package
+      - name: Publish that .vsix to the VS Code Marketplace
+        working-directory: packages/vscode
+        run: pnpm exec vsce publish --no-dependencies --packagePath "$(ls ./*.vsix)"
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
