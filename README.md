@@ -174,6 +174,13 @@ Claude Code reads its login and data from `CLAUDE_CONFIG_DIR` (default `~/.claud
 
 Run `multiseat doctor`. It checks the registry, links, permissions and whether your settings files agree. Common cases: the editor shows the wrong account (reload the window), a workspace's `.vscode/settings.json` overrides the account (the status bar shows a warning icon).
 
+## Author and support
+
+Created and maintained by **Tolga Kurtuluş** ([portfolio](https://tolgakurtulus.github.io/Portfolio/) · [GitHub](https://github.com/tolgakurtulus)).
+
+- Found a bug or have an idea? [Open an issue](https://github.com/tolgakurtulus/multiseat-for-claude-code/issues).
+- Security problem? Please use the private reporting described in [SECURITY.md](SECURITY.md), not a public issue.
+
 ## Responsible use
 
 Use Multiseat only with accounts you are entitled to use. It is a convenience for people who legitimately have more than one account (for example work and personal). It is not a way to share one subscription between people or to get around usage limits; please follow [Anthropic's terms](https://www.anthropic.com/legal).

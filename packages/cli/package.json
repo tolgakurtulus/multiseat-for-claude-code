@@ -22,5 +22,17 @@
   },
   "devDependencies": {
     "@multiseat/core": "workspace:*"
+  },
+  "author": {
+    "name": "Tolga Kurtuluş",
+    "url": "https://tolgakurtulus.github.io/Portfolio/"
+  },
+  "homepage": "https://github.com/tolgakurtulus/multiseat-for-claude-code#readme",
+  "bugs": {
+    "url": "https://github.com/tolgakurtulus/multiseat-for-claude-code/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tolgakurtulus/multiseat-for-claude-code.git"
   }
 }
