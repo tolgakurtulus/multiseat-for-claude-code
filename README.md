@@ -35,6 +35,33 @@ npm install -g ./multiseat-for-claude-code-*.tgz
 multiseat --help
 ```
 
+## Let Claude Code set it up for you
+
+Prefer not to click through it yourself? Paste this prompt into Claude Code (in VS Code or a terminal) and it will install everything and walk you through. Read it first: it is plain text, and you stay in control because it must ask before changing anything.
+
+````text
+Install and set up "Multiseat for Claude Code" for me. It lets me switch between several Claude Code accounts without signing out.
+- VS Code extension id: tolgakurtulus.multiseat-for-claude-code-vscode
+- Source: https://github.com/tolgakurtulus/multiseat-for-claude-code
+
+Ground rules:
+- Never read, print, copy or edit credential files or the keychain (for example ~/.claude/.credentials.json, ~/.claude.json, anything named *credentials*, *token* or *secret*). I will sign in myself.
+- Do not use sudo. Do not modify anything except what the steps below say.
+- Before any step that changes my settings, show me exactly what will change and wait for my "yes".
+- Do not reload or close my editor; tell me when I should.
+
+Steps:
+1. Check which editor command exists: code, code-insiders, codium or cursor (for example `command -v code`). If none is found, tell me to run "Shell Command: Install 'code' command in PATH" from the VS Code Command Palette, then stop.
+2. Install the extension: `code --install-extension tolgakurtulus.multiseat-for-claude-code-vscode` (use the editor command you found).
+3. Install the command-line tool. Try `npm install -g multiseat-for-claude-code`. If that package is not found on npm, build it from source instead: clone the repository into a temporary folder, run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm build`, `pnpm --filter multiseat-for-claude-code pack --pack-destination "$PWD"`, then `npm install -g ./multiseat-for-claude-code-*.tgz`. This needs Node.js 20+ and pnpm; if either is missing, tell me how to install it and stop. Afterwards run `multiseat --version`.
+4. Ask me: what should the extra account be called (letters, digits, - or _), and should it share my conversation history with my default account (recommended) or keep a separate one? Then run `multiseat add <name>` with `--sessions shared` or `--sessions isolated`.
+5. Run `multiseat use <name> --dry-run`, show me the output, and ask whether to switch now. Only if I say yes, run `multiseat use <name>`.
+6. Run `multiseat doctor` and show me the result. If it reports a problem, explain it and propose a fix; do not apply the fix without asking.
+7. Finish by telling me: reload the VS Code window (Command Palette, "Developer: Reload Window"), then run /login once in Claude Code to sign in to the new account. After that I can switch any time by clicking the account name in the status bar, or with `multiseat use <name>` / `multiseat use default`.
+````
+
+> A prompt can only do what you let it do. Check the commands Claude asks to run, as you would for any script, and approve them one by one.
+
 ## Step by step in VS Code
 
 This walkthrough adds a second account called `work` and switches to it and back. Nothing here signs you out of anything.
