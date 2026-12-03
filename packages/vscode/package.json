@@ -3,7 +3,8 @@
   "displayName": "Multiseat for Claude Code",
   "description": "Switch between multiple Claude Code accounts without signing out. Unofficial; not affiliated with Anthropic.",
   "version": "0.1.0",
-  "publisher": "CHANGE-ME-publisher",
+  "publisher": "tolgakurtulus",
+  "icon": "images/icon.png",
   "private": true,
   "license": "Apache-2.0",
   "engines": {
