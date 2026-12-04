@@ -2,6 +2,8 @@
 
 **Switch between multiple Claude Code accounts without signing out — in VS Code and in the terminal.**
 
+[Website](https://tolgakurtulus.github.io/multiseat-for-claude-code/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode) · [Report an issue](https://github.com/tolgakurtulus/multiseat-for-claude-code/issues)
+
 > **Unofficial.** This project is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
 Each account keeps its own login in its own folder, so switching never signs you out. Your conversation history can be **shared** between accounts or kept **separate** — you choose per account.
@@ -176,7 +178,7 @@ Run `multiseat doctor`. It checks the registry, links, permissions and whether y
 
 ## Author and support
 
-Created and maintained by **Tolga Kurtuluş** ([portfolio](https://tolgakurtulus.github.io/Portfolio/) · [GitHub](https://github.com/tolgakurtulus)).
+Created and maintained by **Tolga Kurtuluş** ([portfolio](https://tolgakurtulus.github.io/Portfolio/) · [project website](https://tolgakurtulus.github.io/multiseat-for-claude-code/) · [GitHub](https://github.com/tolgakurtulus)).
 
 - General questions or collaboration: tolgakurtulus.dev@gmail.com
 - Like it? You can [buy me a coffee](https://buymeacoffee.com/tolgakurtus). It is entirely optional and the project stays free and open source.
