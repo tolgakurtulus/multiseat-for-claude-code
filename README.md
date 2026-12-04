@@ -4,6 +4,8 @@
 
 [Website](https://tolgakurtulus.github.io/multiseat-for-claude-code/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode) · [Report an issue](https://github.com/tolgakurtulus/multiseat-for-claude-code/issues)
 
+![Multiseat for Claude Code demo: switching Claude Code accounts from the VS Code status bar](https://raw.githubusercontent.com/tolgakurtulus/multiseat-for-claude-code/main/docs/demo/demo.gif)
+
 > **Unofficial.** This project is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
 Each account keeps its own login in its own folder, so switching never signs you out. Your conversation history can be **shared** between accounts or kept **separate** — you choose per account.
