@@ -25,15 +25,10 @@ You also need the official **Claude Code** extension, which Multiseat configures
 
 ### Command-line tool (optional)
 
-Node.js 20+. It is not on npm yet, so for now build it from source:
+Node.js 20+.
 
 ```sh
-git clone https://github.com/tolgakurtulus/multiseat-for-claude-code.git
-cd multiseat-for-claude-code
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm build
-pnpm --filter multiseat-for-claude-code pack --pack-destination "$PWD"
-npm install -g ./multiseat-for-claude-code-*.tgz
+npm install -g multiseat-for-claude-code
 multiseat --help
 ```
 
@@ -195,6 +190,13 @@ Use Multiseat only with accounts you are entitled to use. It is a convenience fo
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm typecheck && pnpm build && pnpm coverage
 pnpm package:vsix
+```
+
+To build and install the command-line tool from source instead of npm:
+
+```sh
+pnpm --filter multiseat-for-claude-code pack --pack-destination "$PWD"
+npm install -g ./multiseat-for-claude-code-*.tgz
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [Apache License 2.0](LICENSE).
