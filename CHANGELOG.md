@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- VS Code extension only (the CLI stays at 0.1.1): the Marketplace page now shows the demo GIF and the README matches reality, including `npm install -g multiseat-for-claude-code` for the CLI.
+
 ## 0.1.1
 
 - README: step-by-step install and usage guide for VS Code with the exact prompts and messages, the same walkthrough from the terminal, and a copy-paste prompt that lets Claude Code install and set everything up for you (it asks before changing anything and never touches credentials).
