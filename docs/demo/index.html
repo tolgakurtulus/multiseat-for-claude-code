@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiseat for Claude Code — animated demo</title>
+<style>
+  :root {
+    --terracotta: #cc785c;
+    --terracotta-light: #e8896a;
+    --cream: #f0eee6;
+    --bg: #1f1f1f;
+    --side: #181818;
+    --border: #2b2b2b;
+    --text: #cccccc;
+    --muted: #8b8b8b;
+    --accent: #0078d4;
+    --sel: #04395e;
+    --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0c0b0b; overflow: hidden; }
+  #viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+  #stage {
+    position: relative; width: 1280px; height: 720px; transform-origin: center center;
+    background: radial-gradient(900px 520px at 50% 18%, #3a2118 0%, #1a1210 55%, #0c0b0b 100%);
+    font-family: var(--ui); color: var(--text); overflow: hidden;
+  }
+  .abs { position: absolute; }
+  /* headline + caption */
+  #headline { left: 0; right: 0; top: 22px; text-align: center; font-size: 30px; font-weight: 650; color: var(--cream); letter-spacing: -0.3px; }
+  #headline b { color: var(--terracotta-light); font-weight: 650; }
+  #caption { left: 0; right: 0; top: 640px; text-align: center; font-size: 27px; font-weight: 600; color: var(--cream); }
+  #dots { left: 0; right: 0; top: 690px; display: flex; gap: 10px; justify-content: center; }
+  #dots i { width: 28px; height: 5px; border-radius: 3px; background: #4a3a33; display: block; }
+  #disclaimer { right: 18px; bottom: 6px; font-size: 11px; color: #7d6a62; }
+
+  /* window */
+  #win { left: 100px; top: 86px; width: 1080px; height: 520px; border-radius: 12px; background: var(--bg); overflow: hidden;
+         box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #3a3a3a; }
+  #titlebar { left: 0; top: 0; width: 100%; height: 32px; background: var(--side); border-bottom: 1px solid var(--border); }
+  .tl { position: absolute; top: 10px; width: 12px; height: 12px; border-radius: 50%; }
+  #titletext { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font-size: 12px; color: var(--muted); }
+  #activity { left: 0; top: 33px; width: 44px; height: 463px; background: var(--side); border-right: 1px solid var(--border); }
+  .act { position: absolute; left: 12px; width: 20px; height: 20px; border-radius: 5px; border: 2px solid #6d6d6d; }
+  #editor { left: 45px; top: 33px; width: 615px; height: 463px; background: var(--bg); }
+  #tabs { left: 0; top: 0; width: 100%; height: 34px; background: var(--side); border-bottom: 1px solid var(--border); }
+  #tab { position: absolute; left: 0; top: 0; height: 34px; padding: 9px 16px; font-size: 12.5px; background: var(--bg); border-right: 1px solid var(--border); border-top: 1px solid var(--accent); color: #e6e6e6; }
+  .code { position: absolute; left: 0; font-family: var(--mono); font-size: 13.5px; line-height: 22px; white-space: pre; }
+  .ln { display: inline-block; width: 46px; text-align: right; padding-right: 18px; color: #6e7681; }
+  .k { color: #569cd6; } .s { color: #ce9178; } .f { color: #dcdcaa; } .t { color: #4ec9b0; } .p { color: #d4d4d4; } .c { color: #6a9955; }
+
+  /* claude panel */
+  #panel { left: 661px; top: 33px; width: 419px; height: 463px; background: var(--side); border-left: 1px solid var(--border); }
+  #phead { left: 0; top: 0; width: 100%; height: 34px; border-bottom: 1px solid var(--border); }
+  #phead .title { position: absolute; left: 14px; top: 10px; font-size: 11px; letter-spacing: .8px; font-weight: 600; color: var(--muted); }
+  #pill { position: absolute; right: 12px; top: 6px; height: 22px; padding: 0 10px 0 4px; border-radius: 11px; background: #2a2523; border: 1px solid #4a3b35;
+          font-size: 12px; color: var(--cream); display: flex; align-items: center; gap: 6px; }
+  #pill .av { width: 16px; height: 16px; border-radius: 50%; background: var(--terracotta); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+  .msg { position: absolute; left: 14px; right: 14px; font-size: 13px; line-height: 1.45; }
+  .user { background: #2a2a2a; border: 1px solid #353535; border-radius: 8px; padding: 7px 11px; color: #e8e8e8; width: fit-content; max-width: 360px; margin-left: auto; }
+  .asst { color: #d0d0d0; padding: 0 2px; }
+  .asst code { font-family: var(--mono); font-size: 12px; background: #2a2a2a; padding: 1px 5px; border-radius: 4px; color: #e8c3b5; }
+  .tool { background: #222; border: 1px solid #333; border-radius: 6px; padding: 4px 10px; font-family: var(--mono); font-size: 11.5px; color: #a8b3bd; width: fit-content; }
+  .tool b { color: #7fc77f; font-weight: 600; } .tool u { text-decoration: none; color: var(--terracotta-light); }
+  #historyTag { position: absolute; left: 0; right: 0; }
+  #historyGlow { position: absolute; left: 8px; right: 8px; border-radius: 10px; border: 1.5px dashed var(--terracotta-light); }
+  #historyLabel { position: absolute; right: 14px; background: var(--terracotta); color: #fff; font-size: 11px; font-weight: 650; padding: 2px 9px; border-radius: 10px; }
+  #input { left: 12px; top: 404px; width: 395px; height: 46px; border: 1px solid #3a3a3a; border-radius: 9px; background: #1f1f1f; }
+  #typed { position: absolute; left: 12px; top: 13px; font-size: 13px; color: #e6e6e6; white-space: nowrap; }
+  #caret { display: inline-block; width: 1.5px; height: 15px; background: var(--terracotta-light); vertical-align: -3px; margin-left: 1px; }
+  #send { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border-radius: 7px; background: var(--terracotta); display: grid; place-items: center; }
+  #dotsTyping span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #9a9a9a; margin-right: 4px; }
+
+  /* status bar */
+  #status { left: 0; top: 496px; width: 100%; height: 24px; background: var(--side); border-top: 1px solid var(--border); font-size: 12px; color: #b0b0b0; }
+  .sitem { position: absolute; top: 0; height: 23px; padding: 0 8px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  #ms { left: 128px; border-radius: 3px; color: #e8e8e8; }
+  #msName { font-weight: 600; }
+  #msHalo { position: absolute; left: 126px; top: -1px; height: 25px; width: 112px; border-radius: 4px; border: 2px solid var(--terracotta-light); }
+
+  /* quick pick */
+  #qp { left: 280px; top: 36px; width: 520px; border-radius: 8px; background: #252526; border: 1px solid #454545; box-shadow: 0 10px 40px rgba(0,0,0,.55); overflow: hidden; }
+  #qpTitle { height: 30px; text-align: center; font-size: 12.5px; line-height: 30px; color: #cccccc; border-bottom: 1px solid #353535; }
+  #qpInput { margin: 8px; height: 28px; border: 1px solid #0078d4; background: #313131; border-radius: 4px; font-size: 13px; line-height: 26px; padding: 0 8px; color: #8e8e8e; }
+  .qrow { height: 50px; padding: 5px 14px; position: relative; }
+  .qrow .l { font-size: 13.5px; color: #e8e8e8; } .qrow .d { font-size: 12px; color: #8b8b8b; margin-left: 10px; }
+  .qrow .det { font-size: 12px; color: #8b8b8b; margin-top: 2px; }
+  .qrow .l .chk { color: #8bd18b; margin-right: 4px; }
+
+  /* toast */
+  #toast { left: 620px; top: 392px; width: 440px; border-radius: 6px; background: #252526; border: 1px solid #454545; box-shadow: 0 8px 30px rgba(0,0,0,.5); padding: 12px 14px; font-size: 12.5px; line-height: 1.4; color: #d4d4d4; }
+  #toast .btns { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
+  .btn { padding: 4px 12px; border-radius: 3px; font-size: 12px; }
+  .btn.primary { background: var(--accent); color: #fff; } .btn.sec { background: #3a3a3a; color: #ddd; }
+
+  /* reload overlay */
+  #reload { left: 0; top: 0; width: 100%; height: 100%; background: #000; opacity: 0; pointer-events: none; }
+  #reloadBar { left: 0; top: 0; height: 3px; width: 0; background: var(--accent); }
+
+  /* cursor + ripple */
+  #cursor { left: 0; top: 0; width: 22px; height: 28px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  #ripple { left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid var(--terracotta-light); opacity: 0; pointer-events: none; }
+
+  /* end card */
+  #end { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; display: grid; place-items: center; text-align: center; pointer-events: none;
+         background: radial-gradient(800px 500px at 50% 40%, #3d2419 0%, #150f0d 70%); }
+  #end h1 { margin: 18px 0 6px; font-size: 54px; letter-spacing: -1px; color: var(--cream); font-weight: 700; }
+  #end p { margin: 0; font-size: 24px; color: #d9c7bd; }
+  #cmd { display: inline-block; margin-top: 30px; padding: 12px 22px; border-radius: 10px; background: #26201d; border: 1px solid #5a4338; font-family: var(--mono); font-size: 19px; color: var(--cream); }
+  #cmd i { color: var(--terracotta-light); font-style: normal; }
+  #endnote { margin-top: 22px; font-size: 14px; color: #8f786d; }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+  <div id="headline" class="abs">Switch Claude Code accounts <b>without signing out</b></div>
+
+  <div id="win" class="abs">
+    <div id="titlebar" class="abs">
+      <div class="tl" style="left:14px;background:#ff5f57"></div>
+      <div class="tl" style="left:34px;background:#febc2e"></div>
+      <div class="tl" style="left:54px;background:#28c840"></div>
+      <div id="titletext">my-project — Visual Studio Code</div>
+    </div>
+    <div id="activity" class="abs">
+      <div class="act" style="top:14px"></div><div class="act" style="top:52px"></div><div class="act" style="top:90px"></div>
+      <div class="act" style="top:128px"></div><div class="act" style="top:166px"></div>
+    </div>
+
+    <div id="editor" class="abs">
+      <div id="tabs" class="abs"><div id="tab">export.ts</div></div>
+      <div class="code" style="top:48px"><span class="ln">1</span><span class="k">import</span> <span class="p">{ </span><span class="t">Invoice</span><span class="p"> } </span><span class="k">from</span> <span class="s">"./types"</span><span class="p">;</span>
+<span class="ln">2</span>
+<span class="ln">3</span><span class="c">// Turn invoices into a CSV string</span>
+<span class="ln">4</span><span class="k">export function</span> <span class="f">toCsv</span><span class="p">(rows: </span><span class="t">Invoice</span><span class="p">[]): </span><span class="t">string</span><span class="p"> {</span>
+<span class="ln">5</span><span class="p">  </span><span class="k">const</span> <span class="p">header = </span><span class="s">"id,customer,total"</span><span class="p">;</span>
+<span class="ln">6</span><span class="p">  </span><span class="k">const</span> <span class="p">lines = rows.</span><span class="f">map</span><span class="p">((r) =&gt;</span>
+<span class="ln">7</span><span class="p">    [r.id, r.customer, r.total].</span><span class="f">join</span><span class="p">(</span><span class="s">","</span><span class="p">)</span>
+<span class="ln">8</span><span class="p">  );</span>
+<span class="ln">9</span><span class="p">  </span><span class="k">return</span> <span class="p">[header, ...lines].</span><span class="f">join</span><span class="p">(</span><span class="s">"\n"</span><span class="p">);</span>
+<span class="ln">10</span><span class="p">}</span></div>
+    </div>
+
+    <div id="panel" class="abs">
+      <div id="phead" class="abs"><div class="title">CLAUDE CODE</div>
+        <div id="pill"><div class="av" id="pillAv">W</div><span id="pillName">work</span></div></div>
+
+      <div id="historyGlow" style="top:46px;height:178px;opacity:0"></div>
+      <div id="historyLabel" style="top:36px;opacity:0">same conversation history</div>
+
+      <div class="msg" style="top:56px"><div class="user">Add CSV export to the invoice page</div></div>
+      <div class="msg asst" style="top:98px">Done. I added a <code>toCsv()</code> helper and an Export button.</div>
+      <div class="msg" style="top:146px"><div class="tool"><u>✎</u> Edited src/invoices/export.ts</div></div>
+      <div class="msg" style="top:180px"><div class="tool"><b>✓</b> Tests passed · 12</div></div>
+
+      <div class="msg" id="m2" style="top:236px;opacity:0"><div class="user">Now add tests for toCsv()</div></div>
+      <div class="msg asst" id="m3" style="top:278px;opacity:0"><span id="dotsTyping"><span></span><span></span><span></span></span><span id="m3text" style="display:none">Added <code>export.test.ts</code> with 3 cases.</span></div>
+      <div class="msg" id="m4" style="top:314px;opacity:0"><div class="tool"><u>✎</u> Edited src/invoices/export.test.ts</div></div>
+      <div class="msg" id="m5" style="top:348px;opacity:0"><div class="tool"><b>✓</b> Tests passed · 15</div></div>
+
+      <div id="input" class="abs"><div id="typed"></div><div id="send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div>
+    </div>
+
+    <div id="status" class="abs">
+      <div class="sitem" style="left:2px">⎇ main</div>
+      <div class="sitem" style="left:62px">⊗ 0 &nbsp;⚠ 0</div>
+      <div id="msHalo" style="opacity:0"></div>
+      <div class="sitem" id="ms"><span>⇄</span><span id="msName">work</span></div>
+      <div class="sitem" style="right:90px">Ln 10, Col 2</div>
+      <div class="sitem" style="right:8px">TypeScript</div>
+    </div>
+
+    <div id="qp" class="abs" style="opacity:0">
+      <div id="qpTitle">Switch Claude Code account</div>
+      <div id="qpInput">Select an account (you stay signed in to all of them)</div>
+      <div class="qrow" id="row1"><div class="l"><span class="chk">✓</span><span id="r1name">work</span><span class="d">sessions: shared</span></div><div class="det">~/.claude-work</div></div>
+      <div class="qrow" id="row2"><div class="l"><span id="r2name">personal</span><span class="d">sessions: shared</span></div><div class="det">~/.claude-personal</div></div>
+      <div style="height:6px"></div>
+    </div>
+
+    <div id="toast" class="abs" style="opacity:0">
+      <div>Switched to "<span id="toastName">personal</span>". Reload the window to apply? (This interrupts any running Claude Code session in this window.)</div>
+      <div class="btns"><div class="btn primary" id="btnReload">Reload Window</div><div class="btn sec">Later</div></div>
+    </div>
+
+    <div id="reload" class="abs"></div>
+    <div id="reloadBar" class="abs"></div>
+  </div>
+
+  <div id="caption" class="abs"></div>
+  <div id="dots" class="abs"><i></i><i></i><i></i><i></i></div>
+  <div id="disclaimer" class="abs">Illustrative recreation · Unofficial, not affiliated with Anthropic</div>
+
+  <div id="end" class="abs">
+    <div>
+      <svg width="132" height="132" viewBox="0 0 256 256" aria-hidden="true">
+        <defs>
+          <clipPath id="tile"><rect width="256" height="256" rx="56"/></clipPath>
+          <linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cc785c"/><stop offset="1" stop-color="#cc785c" stop-opacity="0"/></linearGradient>
+          <linearGradient id="fadeR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#cc785c"/><stop offset="1" stop-color="#cc785c" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="256" height="256" rx="56" fill="#cc785c"/>
+        <g clip-path="url(#tile)">
+          <g fill="#eec8b9"><rect x="-30" y="82" width="52" height="92" rx="12"/><rect x="36" y="82" width="52" height="92" rx="12"/><rect x="168" y="82" width="52" height="92" rx="12"/><rect x="234" y="82" width="52" height="92" rx="12"/></g>
+          <rect x="102" y="82" width="52" height="92" rx="12" fill="#f0eee6"/>
+          <g fill="#cc785c"><circle cx="128" cy="112" r="12"/><path d="M116 143 a12 9.6 0 0 1 24 0z"/><rect x="112" y="154" width="32" height="8" rx="4" opacity=".6"/></g>
+          <rect x="0" y="0" width="92" height="256" fill="url(#fadeL)"/><rect x="164" y="0" width="92" height="256" fill="url(#fadeR)"/>
+        </g>
+        <g><circle cx="94" cy="128" r="11" fill="#2b2420" stroke="#cc785c" stroke-width="3.5"/><circle cx="162" cy="128" r="11" fill="#2b2420" stroke="#cc785c" stroke-width="3.5"/></g>
+      </svg>
+      <h1>Multiseat for Claude Code</h1>
+      <p>Switch accounts. Keep your sessions. Stay signed in.</p>
+      <div id="cmd"><i>ext install</i> tolgakurtulus.multiseat-for-claude-code-vscode</div>
+      <div id="endnote">Open source · Apache-2.0 · github.com/tolgakurtulus/multiseat-for-claude-code</div>
+    </div>
+  </div>
+
+  <svg id="cursor" class="abs" viewBox="0 0 22 28"><path d="M2 1 L2 22 L7.5 17.5 L11 26 L14.5 24.5 L11 16.5 L18.5 16 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <div id="ripple" class="abs"></div>
+</div>
+</div>
+
+<script>
+const T = 20000;
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// cursor path in stage coordinates
+const PATH = [
+  [0, 1010, 430], [900, 940, 470], [2300, 290, 594], [3300, 292, 596], [4300, 640, 278], [4850, 642, 280],
+  [5500, 900, 330], [7000, 966, 550], [7350, 968, 552], [8600, 760, 380], [9000, 700, 360], [20000, 700, 360],
+];
+const CLICKS = [2400, 4800, 7300];
+const CAPS = [
+  [300, 2500, "Two accounts, one status bar"],
+  [2500, 5200, "Pick any account — you stay signed in to all of them"],
+  [5200, 8100, "Reload the window to apply"],
+  [8100, 14300, "Same conversation history, different account"],
+];
+const TYPED = "Now add tests for toCsv()";
+
+function cursorAt(t) {
+  for (let i = 0; i < PATH.length - 1; i++) {
+    const [t0, x0, y0] = PATH[i], [t1, x1, y1] = PATH[i + 1];
+    if (t >= t0 && t < t1) { const k = ease(seg(t, t0, t1)); return [lerp(x0, x1, k), lerp(y0, y1, k)]; }
+  }
+  const l = PATH[PATH.length - 1]; return [l[1], l[2]];
+}
+
+function render(tt) {
+  const t = ((tt % T) + T) % T;
+  const swapped = t >= 7800;
+  const name = swapped ? "personal" : "work";
+
+  // global fade in / out for looping
+  $("stage").style.opacity = String(Math.min(seg(t, 0, 450), 1 - seg(t, T - 450, T)));
+
+  // caption + dots
+  let cap = "", capA = 0, step = -1;
+  CAPS.forEach(([a, b, text], i) => {
+    const k = Math.min(seg(t, a, a + 350), 1 - seg(t, b - 350, b));
+    if (k > 0 && t >= a && t < b) { cap = text; capA = k; step = i; }
+  });
+  $("caption").textContent = cap; $("caption").style.opacity = capA; $("caption").style.transform = `translateY(${(1 - capA) * 8}px)`;
+  [...$("dots").children].forEach((d, i) => { d.style.background = i === step ? "#e8896a" : "#4a3a33"; d.style.width = i === step ? "44px" : "28px"; });
+
+  // status bar item
+  $("msName").textContent = name; $("pillName").textContent = name; $("pillAv").textContent = name[0].toUpperCase();
+  $("pillAv").style.background = swapped ? "#7a6bd6" : "#cc785c";
+  const [cx, cy] = cursorAt(t);
+  const overStatus = Math.abs(cx - 290) < 55 && Math.abs(cy - 594) < 14 && t < 4900;
+  $("ms").style.background = overStatus ? "#3a3a3a" : "transparent";
+  const halo = t < 2300 ? Math.abs(Math.sin(t / 260)) * (1 - seg(t, 1800, 2300)) * seg(t, 500, 900)
+              : (t >= 7800 && t < 9000 ? 1 - seg(t, 8200, 9000) : 0);
+  $("msHalo").style.opacity = halo;
+
+  // quick pick
+  const qOpen = seg(t, 2500, 2700), qClose = seg(t, 4850, 5000);
+  const qa = qOpen * (1 - qClose);
+  $("qp").style.opacity = qa; $("qp").style.transform = `translateY(${(1 - qOpen) * -10}px)`;
+  const hoverRow2 = t > 4100 && t < 5000;
+  $("row1").style.background = hoverRow2 ? "transparent" : "#04395e";
+  $("row2").style.background = hoverRow2 ? "#04395e" : "transparent";
+
+  // toast
+  const tIn = seg(t, 5200, 5480), tOut = seg(t, 7350, 7500);
+  $("toast").style.opacity = tIn * (1 - tOut); $("toast").style.transform = `translateY(${(1 - tIn) * 24}px)`;
+  $("btnReload").style.filter = (t > 6700 && t < 7350) ? "brightness(1.25)" : "none";
+
+  // reload overlay
+  const r = t < 7400 ? 0 : t < 7600 ? seg(t, 7400, 7600) * 0.88 : t < 7950 ? 0.88 : 0.88 * (1 - seg(t, 7950, 8350));
+  $("reload").style.opacity = r;
+  $("reloadBar").style.width = (t >= 7400 && t < 8200 ? seg(t, 7400, 8100) * 100 : 0) + "%";
+
+  // history highlight
+  const hg = t >= 8300 && t < 10400 ? Math.min(seg(t, 8300, 8700), 1 - seg(t, 9900, 10400)) : 0;
+  $("historyGlow").style.opacity = hg; $("historyLabel").style.opacity = hg;
+
+  // second turn: typing, send, reply
+  const ty = seg(t, 9000, 10700);
+  const nChars = t < 9000 ? 0 : t < 10900 ? Math.floor(ty * TYPED.length) : 0;
+  const caretOn = t > 8600 && t < 10900 ? (Math.floor(t / 450) % 2 === 0) : false;
+  $("typed").innerHTML = TYPED.slice(0, nChars) + (caretOn ? '<span id="caret"></span>' : "");
+  const m2 = seg(t, 10950, 11250); $("m2").style.opacity = m2; $("m2").style.transform = `translateY(${(1 - m2) * 10}px)`;
+  const m3 = seg(t, 11300, 11600); $("m3").style.opacity = m3;
+  const replied = t >= 12400;
+  $("dotsTyping").style.display = replied ? "none" : "inline";
+  $("m3text").style.display = replied ? "inline" : "none";
+  if (!replied) [...$("dotsTyping").children].forEach((d, i) => { d.style.opacity = 0.35 + 0.65 * Math.abs(Math.sin(t / 220 - i * 0.7)); });
+  const m4 = seg(t, 12700, 13000); $("m4").style.opacity = m4;
+  const m5 = seg(t, 13200, 13500); $("m5").style.opacity = m5;
+
+  // end card
+  const e = Math.min(seg(t, 14300, 15000), 1 - seg(t, T - 700, T - 450));
+  $("end").style.opacity = e;
+
+  // cursor + ripples
+  let rip = 0, rx = cx, ry = cy, rk = 0;
+  CLICKS.forEach((c) => { if (t >= c && t < c + 500) { rk = seg(t, c, c + 500); rip = 1 - rk; rx = cx; ry = cy; } });
+  $("ripple").style.opacity = rip; $("ripple").style.left = rx + "px"; $("ripple").style.top = ry + "px"; $("ripple").style.transform = `scale(${0.4 + rk * 1.1})`;
+  const pressed = CLICKS.some((c) => t >= c && t < c + 140);
+  const curA = t < 9200 ? 1 : 1 - seg(t, 9200, 9800);
+  $("cursor").style.opacity = curA * (1 - e);
+  $("cursor").style.transform = `translate(${cx - 2}px, ${cy - 1}px) scale(${pressed ? 0.88 : 1})`;
+}
+
+function fit() {
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  $("stage").style.transform = `scale(${s})`;
+}
+window.addEventListener("resize", fit); fit();
+
+const params = new URLSearchParams(location.search);
+if (params.has("t")) { render(Number(params.get("t"))); }
+else {
+  let start = performance.now();
+  const loop = (now) => { render(now - start); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
