@@ -78,18 +78,30 @@
   .sitem { position: absolute; top: 0; height: 23px; padding: 0 8px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
   #ms { left: 128px; border-radius: 3px; color: #e8e8e8; }
   #msName { font-weight: 600; }
-  #msHalo { position: absolute; left: 126px; top: -1px; height: 25px; width: 112px; border-radius: 4px; border: 2px solid var(--terracotta-light); }
+  #msHalo { position: absolute; left: 126px; top: -1px; height: 25px; width: 88px; border-radius: 4px; border: 2px solid var(--terracotta-light); }
+  #msIcon svg, .ico svg { display: block; }
+  .ico { display: inline-flex; vertical-align: -2px; margin-right: 5px; }
 
   /* quick pick */
   #qp { left: 280px; top: 36px; width: 520px; border-radius: 8px; background: #252526; border: 1px solid #454545; box-shadow: 0 10px 40px rgba(0,0,0,.55); overflow: hidden; }
   #qpTitle { height: 30px; text-align: center; font-size: 12.5px; line-height: 30px; color: #cccccc; border-bottom: 1px solid #353535; }
   #qpInput { margin: 8px; height: 28px; border: 1px solid #0078d4; background: #313131; border-radius: 4px; font-size: 13px; line-height: 26px; padding: 0 8px; color: #8e8e8e; }
-  .qrow { height: 50px; padding: 5px 14px; position: relative; }
+  #qpTitle .tbtn { position: absolute; top: 7px; width: 16px; height: 16px; color: #c5c5c5; }
+  .qrow { height: 48px; padding: 5px 14px; position: relative; }
+  .qrow .rb { position: absolute; right: 10px; top: 14px; display: flex; gap: 6px; color: #c5c5c5; opacity: 0; }
+  .qrow .rb span { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px; }
+  .qsep { height: 1px; background: #3a3a3a; margin: 3px 0; }
+  .qadd { height: 32px; padding: 7px 14px; font-size: 13.5px; color: #e8e8e8; }
+  .qadd .d { font-size: 12px; color: #8b8b8b; margin-left: 10px; }
+  #tip { left: 0; top: 0; padding: 4px 8px; border-radius: 4px; background: #252526; border: 1px solid #555; font-size: 12px; color: #ddd; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.5); opacity: 0; }
   .qrow .l { font-size: 13.5px; color: #e8e8e8; } .qrow .d { font-size: 12px; color: #8b8b8b; margin-left: 10px; }
   .qrow .det { font-size: 12px; color: #8b8b8b; margin-top: 2px; }
   .qrow .l .chk { color: #8bd18b; margin-right: 4px; }
 
   /* toast */
+  .toast2 { left: 620px; top: 400px; width: 440px; border-radius: 6px; background: #252526; border: 1px solid #454545; box-shadow: 0 8px 30px rgba(0,0,0,.5); padding: 12px 14px; font-size: 12.5px; line-height: 1.4; color: #d4d4d4; }
+  .toast2 .btns { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
+  .toast2 .ti { color: #75beff; margin-right: 6px; } .toast2 .tw { color: #cca700; margin-right: 6px; } .toast2 .tok { color: #89d185; margin-right: 6px; }
   #toast { left: 620px; top: 392px; width: 440px; border-radius: 6px; background: #252526; border: 1px solid #454545; box-shadow: 0 8px 30px rgba(0,0,0,.5); padding: 12px 14px; font-size: 12.5px; line-height: 1.4; color: #d4d4d4; }
   #toast .btns { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
   .btn { padding: 4px 12px; border-radius: 3px; font-size: 12px; }
@@ -168,17 +180,21 @@
       <div class="sitem" style="left:2px">⎇ main</div>
       <div class="sitem" style="left:62px">⊗ 0 &nbsp;⚠ 0</div>
       <div id="msHalo" style="opacity:0"></div>
-      <div class="sitem" id="ms"><span>⇄</span><span id="msName">work</span></div>
+      <div class="sitem" id="ms"><span id="msIcon"></span><span id="msName">work</span></div>
       <div class="sitem" style="right:90px">Ln 10, Col 2</div>
       <div class="sitem" style="right:8px">TypeScript</div>
     </div>
 
     <div id="qp" class="abs" style="opacity:0">
-      <div id="qpTitle">Switch Claude Code account</div>
+      <div id="qpTitle" style="position:relative">Switch Claude Code account<span class="tbtn" style="right:36px" data-i="add"></span><span class="tbtn" style="right:12px" data-i="pin"></span></div>
       <div id="qpInput">Select an account (you stay signed in to all of them)</div>
-      <div class="qrow" id="row1"><div class="l"><span class="chk">✓</span><span id="r1name">work</span><span class="d">sessions: shared</span></div><div class="det">~/.claude-work</div></div>
-      <div class="qrow" id="row2"><div class="l"><span id="r2name">personal</span><span class="d">sessions: shared</span></div><div class="det">~/.claude-personal</div></div>
-      <div style="height:6px"></div>
+      <div class="qrow" id="row0"><div class="l"><span class="chk" style="display:none">✓</span>default<span class="d">you@example.com  ·  24 chats, last 5m ago (incl. shared accounts)</span></div><div class="det">~/.claude</div></div>
+      <div class="qrow" id="row2"><div class="l"><span class="chk">✓</span><span class="ico" data-i="home"></span>personal<span class="d">me@home.dev  ·  sessions: shared</span></div><div class="det">~/.claude-personal</div>
+        <div class="rb"><span data-i="link"></span><span data-i="edit"></span><span data-i="trash"></span></div></div>
+      <div class="qrow" id="row1"><div class="l"><span class="chk">✓</span><span class="ico" data-i="briefcase"></span>work<span class="d">me@company.com  ·  sessions: shared</span></div><div class="det">~/.claude-work</div>
+        <div class="rb"><span data-i="link"></span><span data-i="edit" id="bEdit"></span><span data-i="trash" id="bTrash"></span></div></div>
+      <div class="qsep"></div>
+      <div class="qadd"><span class="ico" data-i="add"></span>Add new account…<span class="d">choose a name and whether sessions are shared</span></div>
     </div>
 
     <div id="toast" class="abs" style="opacity:0">
@@ -186,12 +202,25 @@
       <div class="btns"><div class="btn primary" id="btnReload">Reload Window</div><div class="btn sec">Later</div></div>
     </div>
 
+    <div id="toastPin" class="abs toast2" style="opacity:0">
+      <div><span class="ti">ⓘ</span>This folder uses "work", but Claude Code is on "personal". Switch? (Other windows of this profile switch too.)</div>
+      <div class="btns"><div class="btn primary" id="btnSwitch">Switch</div><div class="btn sec">Not now</div></div>
+    </div>
+    <div id="toastDoc" class="abs toast2" style="opacity:0">
+      <div><span class="tw">⚠</span>Multiseat: 2 problem(s) can be fixed automatically.</div>
+      <div class="btns"><div class="btn primary" id="btnFix">Fix…</div><div class="btn sec">Not now</div></div>
+    </div>
+    <div id="toastOk" class="abs toast2" style="opacity:0;top:452px">
+      <div><span class="tok">✓</span>Multiseat: no problems found.</div>
+    </div>
+    <div id="tip" class="abs"></div>
+
     <div id="reload" class="abs"></div>
     <div id="reloadBar" class="abs"></div>
   </div>
 
   <div id="caption" class="abs"></div>
-  <div id="dots" class="abs"><i></i><i></i><i></i><i></i></div>
+  <div id="dots" class="abs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="disclaimer" class="abs">Illustrative recreation · Unofficial, not affiliated with Anthropic</div>
 
   <div id="end" class="abs">
@@ -224,24 +253,49 @@
 </div>
 
 <script>
-const T = 20000;
+const T = 30000;
 const $ = (id) => document.getElementById(id);
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const lerp = (a, b, k) => a + (b - a) * k;
+const win = (t, a, b, f = 300) => (t >= a && t < b ? Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b)) : 0);
+
+// codicon-like glyphs (14px, drawn with currentColor)
+const ICON = {
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+  home: '<path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  add: '<path d="M12 5v14M5 12h14"/>',
+  pin: '<path d="M9 3h6l-1 7 4 3H6l4-3zM12 13v8"/>',
+};
+const svg = (k, size = 14) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+document.querySelectorAll("[data-i]").forEach((el) => (el.innerHTML = svg(el.dataset.i)));
+// per-account look, as set with "Multiseat: Set Account Icon and Color"
+const LOOK = { work: { icon: "briefcase", color: "#3794ff" }, personal: { icon: "home", color: "#89d185" } };
 
 // cursor path in stage coordinates
 const PATH = [
-  [0, 1010, 430], [900, 940, 470], [2300, 290, 594], [3300, 292, 596], [4300, 640, 278], [4850, 642, 280],
-  [5500, 900, 330], [7000, 966, 550], [7350, 968, 552], [8600, 760, 380], [9000, 700, 360], [20000, 700, 360],
+  [0, 1010, 430], [900, 940, 470], [2300, 290, 594], [3300, 292, 596], [4300, 640, 268], [4850, 642, 270],
+  [5500, 900, 330], [7000, 966, 550], [7350, 968, 552], [8600, 760, 380], [9000, 700, 360],
+  // scene: buttons in the picker
+  [14400, 700, 360], [15000, 290, 594], [15200, 292, 596], [15900, 700, 316], [16300, 857, 316], [16900, 857, 316], [17100, 881, 316], [17700, 881, 316],
+  // scene: folder account
+  [18400, 960, 470], [19300, 1035, 556], [19650, 1036, 557],
+  // scene: doctor fix
+  [21400, 1000, 470], [22300, 1041, 539], [22750, 1042, 540], [30000, 1042, 540],
 ];
-const CLICKS = [2400, 4800, 7300];
+const CLICKS = [2400, 4800, 7300, 15100, 19500, 22600];
 const CAPS = [
-  [300, 2500, "Two accounts, one status bar"],
+  [300, 2500, "Every account has its own icon and color"],
   [2500, 5200, "Pick any account — you stay signed in to all of them"],
   [5200, 8100, "Reload the window to apply"],
   [8100, 14300, "Same conversation history, different account"],
+  [14300, 17900, "Rename, remove or unshare an account right in the picker"],
+  [17900, 21200, "Give a folder its own account — default included"],
+  [21200, 24300, "The doctor finds problems and fixes them"],
 ];
 const TYPED = "Now add tests for toCsv()";
 
@@ -255,8 +309,7 @@ function cursorAt(t) {
 
 function render(tt) {
   const t = ((tt % T) + T) % T;
-  const swapped = t >= 7800;
-  const name = swapped ? "personal" : "work";
+  const name = t >= 7800 && t < 20000 ? "personal" : "work";
 
   // global fade in / out for looping
   $("stage").style.opacity = String(Math.min(seg(t, 0, 450), 1 - seg(t, T - 450, T)));
@@ -270,33 +323,63 @@ function render(tt) {
   $("caption").textContent = cap; $("caption").style.opacity = capA; $("caption").style.transform = `translateY(${(1 - capA) * 8}px)`;
   [...$("dots").children].forEach((d, i) => { d.style.background = i === step ? "#e8896a" : "#4a3a33"; d.style.width = i === step ? "44px" : "28px"; });
 
-  // status bar item
-  $("msName").textContent = name; $("pillName").textContent = name; $("pillAv").textContent = name[0].toUpperCase();
-  $("pillAv").style.background = swapped ? "#7a6bd6" : "#cc785c";
+  // window title: a second folder is opened for the folder-account scene
+  $("titletext").textContent = t >= 17900 && t < 24300 ? "client-site — Visual Studio Code" : "my-project — Visual Studio Code";
+
+  // status bar item, in the account's icon and color
+  const look = LOOK[name];
+  if ($("msIcon").dataset.k !== look.icon) { $("msName").textContent = name; $("msIcon").innerHTML = svg(look.icon); $("msIcon").dataset.k = look.icon; }
+  $("ms").style.color = look.color;
+  $("pillName").textContent = name; $("pillAv").textContent = name[0].toUpperCase();
+  $("pillAv").style.background = name === "personal" ? "#7a6bd6" : "#cc785c";
   const [cx, cy] = cursorAt(t);
-  const overStatus = Math.abs(cx - 290) < 55 && Math.abs(cy - 594) < 14 && t < 4900;
+  const overStatus = Math.abs(cx - 290) < 55 && Math.abs(cy - 594) < 14 && (t < 4900 || (t > 14500 && t < 15300));
   $("ms").style.background = overStatus ? "#3a3a3a" : "transparent";
   const halo = t < 2300 ? Math.abs(Math.sin(t / 260)) * (1 - seg(t, 1800, 2300)) * seg(t, 500, 900)
-              : (t >= 7800 && t < 9000 ? 1 - seg(t, 8200, 9000) : 0);
+              : (t >= 7800 && t < 9000 ? 1 - seg(t, 8200, 9000) : t >= 20000 && t < 21000 ? 1 - seg(t, 20300, 21000) : 0);
   $("msHalo").style.opacity = halo;
 
-  // quick pick
-  const qOpen = seg(t, 2500, 2700), qClose = seg(t, 4850, 5000);
-  const qa = qOpen * (1 - qClose);
-  $("qp").style.opacity = qa; $("qp").style.transform = `translateY(${(1 - qOpen) * -10}px)`;
-  const hoverRow2 = t > 4100 && t < 5000;
-  $("row1").style.background = hoverRow2 ? "transparent" : "#04395e";
-  $("row2").style.background = hoverRow2 ? "#04395e" : "transparent";
+  // quick pick: opened twice (switch, then the per-account buttons)
+  const first = t < 9000;
+  const qa = first ? seg(t, 2500, 2700) * (1 - seg(t, 4850, 5000)) : seg(t, 15150, 15350) * (1 - seg(t, 17650, 17800));
+  $("qp").style.opacity = qa; $("qp").style.transform = `translateY(${(1 - (first ? seg(t, 2500, 2700) : seg(t, 15150, 15350))) * -10}px)`;
+  const active = first ? "work" : "personal";
+  $("row1").querySelector(".chk").style.display = active === "work" ? "" : "none";
+  $("row2").querySelector(".chk").style.display = active === "personal" ? "" : "none";
+  const hover = first ? (t > 4100 && t < 5000 ? "row2" : "row1") : (t > 15700 ? "row1" : "row2");
+  ["row0", "row1", "row2"].forEach((r) => { $(r).style.background = r === hover ? "#04395e" : "transparent"; $(r).querySelector(".rb") && ($(r).querySelector(".rb").style.opacity = r === hover ? 1 : 0); });
+  $("bEdit").style.background = !first && t > 16250 && t < 17000 ? "#ffffff22" : "transparent";
+  $("bTrash").style.background = !first && t > 17050 ? "#ffffff22" : "transparent";
 
-  // toast
+  // tooltips over the item buttons
+  const tipEdit = win(t, 16400, 17000, 150), tipTrash = win(t, 17200, 17700, 150);
+  const tip = $("tip");
+  if (tipEdit > 0) { tip.textContent = "Rename"; tip.style.left = "735px"; tip.style.top = "246px"; tip.style.opacity = tipEdit; }
+  else if (tipTrash > 0) { tip.textContent = "Remove from Multiseat (folder and login stay on disk)"; tip.style.left = "600px"; tip.style.top = "246px"; tip.style.opacity = tipTrash; }
+  else tip.style.opacity = 0;
+
+  // switch toast
   const tIn = seg(t, 5200, 5480), tOut = seg(t, 7350, 7500);
   $("toast").style.opacity = tIn * (1 - tOut); $("toast").style.transform = `translateY(${(1 - tIn) * 24}px)`;
   $("btnReload").style.filter = (t > 6700 && t < 7350) ? "brightness(1.25)" : "none";
 
-  // reload overlay
-  const r = t < 7400 ? 0 : t < 7600 ? seg(t, 7400, 7600) * 0.88 : t < 7950 ? 0.88 : 0.88 * (1 - seg(t, 7950, 8350));
-  $("reload").style.opacity = r;
-  $("reloadBar").style.width = (t >= 7400 && t < 8200 ? seg(t, 7400, 8100) * 100 : 0) + "%";
+  // folder-account toast
+  const pIn = seg(t, 18200, 18480), pOut = seg(t, 19550, 19700);
+  $("toastPin").style.opacity = pIn * (1 - pOut); $("toastPin").style.transform = `translateY(${(1 - pIn) * 24}px)`;
+  $("btnSwitch").style.filter = (t > 19100 && t < 19550) ? "brightness(1.25)" : "none";
+
+  // doctor toasts
+  const dIn = seg(t, 21500, 21780), dOut = seg(t, 22650, 22800);
+  $("toastDoc").style.opacity = dIn * (1 - dOut); $("toastDoc").style.transform = `translateY(${(1 - dIn) * 24}px)`;
+  $("btnFix").style.filter = (t > 22200 && t < 22650) ? "brightness(1.25)" : "none";
+  const ok = win(t, 22950, 24200, 280);
+  $("toastOk").style.opacity = ok; $("toastOk").style.transform = `translateY(${(1 - Math.min(1, seg(t, 22950, 23230))) * 24}px)`;
+
+  // reload overlay (after both switches)
+  const reloadAt = (a) => (t < a ? 0 : t < a + 200 ? seg(t, a, a + 200) * 0.88 : t < a + 550 ? 0.88 : 0.88 * (1 - seg(t, a + 550, a + 950)));
+  $("reload").style.opacity = Math.max(reloadAt(7400) * (t < 9000 ? 1 : 0), reloadAt(19600) * (t > 19000 && t < 21000 ? 1 : 0));
+  const bar = t >= 7400 && t < 8200 ? seg(t, 7400, 8100) : t >= 19600 && t < 20400 ? seg(t, 19600, 20300) : 0;
+  $("reloadBar").style.width = bar * 100 + "%";
 
   // history highlight
   const hg = t >= 8300 && t < 10400 ? Math.min(seg(t, 8300, 8700), 1 - seg(t, 9900, 10400)) : 0;
@@ -317,7 +400,7 @@ function render(tt) {
   const m5 = seg(t, 13200, 13500); $("m5").style.opacity = m5;
 
   // end card
-  const e = Math.min(seg(t, 14300, 15000), 1 - seg(t, T - 700, T - 450));
+  const e = Math.min(seg(t, 24300, 25000), 1 - seg(t, T - 700, T - 450));
   $("end").style.opacity = e;
 
   // cursor + ripples
@@ -325,7 +408,7 @@ function render(tt) {
   CLICKS.forEach((c) => { if (t >= c && t < c + 500) { rk = seg(t, c, c + 500); rip = 1 - rk; rx = cx; ry = cy; } });
   $("ripple").style.opacity = rip; $("ripple").style.left = rx + "px"; $("ripple").style.top = ry + "px"; $("ripple").style.transform = `scale(${0.4 + rk * 1.1})`;
   const pressed = CLICKS.some((c) => t >= c && t < c + 140);
-  const curA = t < 9200 ? 1 : 1 - seg(t, 9200, 9800);
+  const curA = t < 9200 ? 1 : t < 14300 ? 1 - seg(t, 9200, 9800) : t < 23400 ? seg(t, 14300, 14600) : 1 - seg(t, 23400, 23900);
   $("cursor").style.opacity = curA * (1 - e);
   $("cursor").style.transform = `translate(${cx - 2}px, ${cy - 1}px) scale(${pressed ? 0.88 : 1})`;
 }

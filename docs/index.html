@@ -75,6 +75,7 @@
     <p class="lead">A VS Code extension and command-line tool for people with more than one Claude Code account. Each account keeps its own login. Your conversation history stays shared, or private. You choose.</p>
     <div class="cta">
       <a class="btn p" href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode">Install from the Marketplace</a>
+      <a class="btn s" href="https://open-vsx.org/extension/tolgakurtulus/multiseat-for-claude-code-vscode">Open VSX (Cursor, VSCodium)</a>
       <a class="btn s" href="https://github.com/tolgakurtulus/multiseat-for-claude-code">View on GitHub</a>
     </div>
     <div class="meta">Free and open source (Apache-2.0) · macOS, Linux and Windows · VS Code, Insiders, VSCodium, Cursor</div>
@@ -89,15 +90,18 @@
       <div class="card"><div class="ico">⇄</div><h3>Stay signed in everywhere</h3><p>Every account lives in its own folder with its own login. Switching only changes which one VS Code uses, so you never sign out.</p></div>
       <div class="card"><div class="ico">🗂</div><h3>Shared or separate sessions</h3><p>Share conversations and per-project memory between accounts, or keep an account's history completely private. Change it any time, nothing is ever deleted.</p></div>
       <div class="card"><div class="ico">🔐</div><h3>Security first</h3><p>Never reads, copies or logs credentials. No network access and no telemetry. Every settings change is backed up first, and a syntax error aborts the whole switch.</p></div>
+      <div class="card"><div class="ico">✎</div><h3>Manage accounts in the picker</h3><p>Add, rename and remove accounts, or flip session sharing, without leaving the status-bar picker. It also shows how many chats each account has and when it was last used.</p></div>
+      <div class="card"><div class="ico">📌</div><h3>An account per folder</h3><p>Tell a folder which account it uses, the default one included. Opening it offers to switch, and every account can have its own status-bar icon and color.</p></div>
+      <div class="card"><div class="ico">🩺</div><h3>Fixes itself</h3><p>The built-in doctor checks permissions, session links and profiles, and repairs what it can with one click: <strong>Fix…</strong></p></div>
     </div>
-    <div class="chips"><span>Command-line tool included</span><span>Keeps your settings.json comments</span><span>Health check (doctor)</span><span>VS Code profiles handled</span><span>No runtime dependencies</span></div>
+    <div class="chips"><span>Command-line tool included</span><span>Keeps your settings.json comments</span><span>Health check with one-click fixes</span><span>Rename and remove accounts</span><span>VS Code profiles handled</span><span>No runtime dependencies</span></div>
   </section>
 
   <section id="install">
     <h2>Install in a minute</h2>
     <p class="sub">The extension is all you need to switch from the status bar.</p>
     <div class="steps">
-      <div class="step"><div><h3>Install the extension</h3><p>Search <strong>Multiseat for Claude Code</strong> in the VS Code Extensions view, or open the quick-open box (<code>Cmd/Ctrl+P</code>) and run:</p><div class="code">ext install tolgakurtulus.multiseat-for-claude-code-vscode</div></div></div>
+      <div class="step"><div><h3>Install the extension</h3><p>Search <strong>Multiseat for Claude Code</strong> in the VS Code Extensions view, or open the quick-open box (<code>Cmd/Ctrl+P</code>) and run:</p><div class="code">ext install tolgakurtulus.multiseat-for-claude-code-vscode</div><p style="margin-top:10px">In <strong>Cursor</strong> or <strong>VSCodium</strong>, search the same name in the Extensions view; it comes from <a href="https://open-vsx.org/extension/tolgakurtulus/multiseat-for-claude-code-vscode">Open VSX</a>.</p></div></div>
       <div class="step"><div><h3>Add a second account</h3><p>Open the Command Palette (<code>Cmd/Ctrl+Shift+P</code>) and run <strong>Multiseat: Add Account</strong>. Pick a name and whether to share your conversation history.</p></div></div>
       <div class="step"><div><h3>Switch from the status bar</h3><p>Click the account name at the bottom left, pick another account, and reload the window. Sign in once with <code>/login</code>, then you can switch back and forth whenever you like.</p></div></div>
     </div>
@@ -138,7 +142,7 @@ Steps:
 
 <footer>
   <div class="wrap">
-    <div class="links"><a href="https://github.com/tolgakurtulus/multiseat-for-claude-code">GitHub</a><a href="https://github.com/tolgakurtulus/multiseat-for-claude-code/issues">Report an issue</a><a href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode">Marketplace</a><a href="https://buymeacoffee.com/tolgakurtus">Buy me a coffee</a></div>
+    <div class="links"><a href="https://github.com/tolgakurtulus/multiseat-for-claude-code">GitHub</a><a href="https://github.com/tolgakurtulus/multiseat-for-claude-code/issues">Report an issue</a><a href="https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode">Marketplace</a><a href="https://open-vsx.org/extension/tolgakurtulus/multiseat-for-claude-code-vscode">Open VSX</a><a href="https://buymeacoffee.com/tolgakurtus">Buy me a coffee</a></div>
     <p>Created and maintained by <a href="https://tolgakurtulus.github.io/Portfolio/">Tolga Kurtuluş</a>.</p>
     <p class="note">Multiseat for Claude Code is unofficial and not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.</p>
   </div>

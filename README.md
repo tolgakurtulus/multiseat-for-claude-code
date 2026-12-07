@@ -2,9 +2,9 @@
 
 **Switch between multiple Claude Code accounts without signing out — in VS Code and in the terminal.**
 
-[Website](https://tolgakurtulus.github.io/multiseat-for-claude-code/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode) · [Report an issue](https://github.com/tolgakurtulus/multiseat-for-claude-code/issues)
+[Website](https://tolgakurtulus.github.io/multiseat-for-claude-code/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode) · [Open VSX (Cursor, VSCodium)](https://open-vsx.org/extension/tolgakurtulus/multiseat-for-claude-code-vscode) · [Report an issue](https://github.com/tolgakurtulus/multiseat-for-claude-code/issues)
 
-![Multiseat for Claude Code demo: switching Claude Code accounts from the VS Code status bar](https://raw.githubusercontent.com/tolgakurtulus/multiseat-for-claude-code/main/docs/demo/demo.gif)
+![Multiseat for Claude Code demo: switching Claude Code accounts from the VS Code status bar, managing accounts in the picker, a per-folder account and the doctor fixing problems](https://raw.githubusercontent.com/tolgakurtulus/multiseat-for-claude-code/main/docs/demo/demo.gif)
 
 > **Unofficial.** This project is not affiliated with, endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.
 
@@ -13,6 +13,10 @@ Each account keeps its own login in its own folder, so switching never signs you
 - 🔐 **Security first.** Never reads, copies, backs up, or logs credentials. No network access, no telemetry, no runtime dependencies in the CLI. See [SECURITY.md](SECURITY.md) and the [threat model](docs/THREAT-MODEL.md).
 - 🪟🍎🐧 **macOS, Linux and Windows.** VS Code, VS Code Insiders, VSCodium and Cursor.
 - 🧩 **Two front ends, one core.** A command-line tool (`multiseat`) and a VS Code extension (status-bar switcher).
+- 🗂️ **Manage accounts in one place.** Add, rename and remove accounts, and flip session sharing, right from the status-bar picker. It also shows each account's chat count and when it was last used.
+- 🎨 **See the account at a glance.** Give each account its own status-bar icon and color.
+- 📌 **An account per folder.** A folder can ask for a specific account (the default one included), and opening it offers to switch.
+- 🩺 **Self-repairing setup.** The doctor finds problems and fixes the ones it can with one click.
 - 🧷 **Safe edits.** Your `settings.json` keeps its comments, trailing commas, BOM and line endings. Every change is backed up first (private `0600` files), and a syntax error anywhere aborts the whole switch with nothing changed.
 
 ## Install
@@ -22,6 +26,8 @@ Each account keeps its own login in its own folder, so switching never signs you
 1. Open VS Code and go to **Extensions** (`Cmd+Shift+X` on macOS, `Ctrl+Shift+X` on Windows/Linux).
 2. Search for **Multiseat for Claude Code** (publisher *Tolga Kurtuluş*) and click **Install**. You can also run `ext install tolgakurtulus.multiseat-for-claude-code-vscode` in the Command Palette's quick-open (`Cmd/Ctrl+P`), or open the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode).
 3. VS Code asks **"Do you trust the publisher?"**. New publishers show *not verified* until they prove ownership of a domain, so this is expected. The full source is on GitHub; check it first if you like, then choose **Trust Publisher & Install**.
+
+**Cursor and VSCodium** install extensions from Open VSX: search for **Multiseat for Claude Code** in their Extensions view, or see the [Open VSX page](https://open-vsx.org/extension/tolgakurtulus/multiseat-for-claude-code-vscode).
 
 You also need the official **Claude Code** extension, which Multiseat configures but does not replace.
 
@@ -78,9 +84,15 @@ This walkthrough adds a second account called `work` and switches to it and back
 
 **5. Switch back and forth.** Click the account name in the status bar, pick an account from the list (the active one has a check mark, and your e-mail address is shown if the account has logged in), and reload. You are still signed in to every account.
 
-**6. Check that everything is healthy.** Run **Multiseat: Check Setup (Doctor)**. It prints a report in the *Multiseat* output panel and shows *no problems found* when all is well.
+**6. Check that everything is healthy.** Run **Multiseat: Check Setup (Doctor)**. It prints a report in the *Multiseat* output panel and shows *no problems found* when all is well. When a problem can be fixed automatically (loose folder permissions, session links that no longer match the account's mode, profiles that disagree), it offers **Fix…** and lets you pick which fixes to apply.
 
-Other commands in the Command Palette: **Multiseat: Change Session Sharing for an Account** and **Multiseat: Switch Account in All Profiles and Editors** (for several profiles or editors, such as Cursor).
+**Managing accounts from the picker.** Each named account has three buttons: share or separate its sessions, **rename** it, and **remove** it. Renaming only changes the name; the folder and the login stay where they are. Removing forgets the account but leaves its folder on disk. The picker also shows how many chats each account with its own history has and when it was last used (counted from file names and dates; conversations are never opened).
+
+**Status-bar icon and color.** Run **Multiseat: Set Account Icon and Color** to give each account its own look, so you can tell at a glance which account a window is on. The choices are saved in `multiseat.accountStyles`.
+
+**An account per folder.** Run **Multiseat: Use an Account for This Folder** (or click the pin button in the picker) and choose an account, `default` included. The choice is saved as `"multiseat.folderAccount": "work"` in the folder's `.vscode/settings.json` (in a multi-root workspace, in the `.code-workspace` file), and opening that folder offers to switch to it. Set `multiseat.autoSwitchFolderAccount` to `true` in your user settings to switch without asking. If you switch to another account by hand in that folder, Multiseat remembers it and stops offering until you switch back or choose the folder's account again. Claude Code reads its account from user settings only, so a switch still applies to every window of that profile: with two windows open on folders that want different accounts, the last switch wins.
+
+Other commands in the Command Palette: **Multiseat: Rename Account**, **Multiseat: Remove Account**, **Multiseat: Change Session Sharing for an Account** and **Multiseat: Switch Account in All Profiles and Editors** (for several profiles or editors, such as Cursor).
 
 > VS Code profiles do not share settings, so Multiseat updates the profile you are in. If you use several profiles, either switch in each one or use *Switch Account in All Profiles and Editors*.
 
@@ -153,6 +165,7 @@ Switching to `shared` merges **without overwriting anything**: if a file exists 
 | `multiseat sessions <name> <shared\|isolated> [--copy]` | Change session sharing |
 | `multiseat env <name\|default> [--shell posix\|fish\|powershell\|cmd]` | Print a statement that selects the account in a terminal: `eval "$(multiseat env work)"` |
 | `multiseat run <name\|default> [-- args]` | Start `claude` for that account in this terminal |
+| `multiseat rename <old> <new>` | Rename an account (its folder and login stay where they are) |
 | `multiseat remove <name>` | Forget an account (its folder and login are left alone) |
 | `multiseat doctor` | Read-only health check |
 
