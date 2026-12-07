@@ -1,6 +1,8 @@
 name: Release
 
-# Publishing is manual and gated: push a tag like v0.1.0, then approve the "release" environment.
+# Push a tag like v0.1.5 (the extension's version) and this publishes everything:
+# VS Code Marketplace and npm through trusted publishing (no tokens), Open VSX, and a GitHub release.
+# Each step skips a version that is already published, so re-running a tag is safe.
 on:
   push:
     tags: ["v*"]
@@ -8,14 +10,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: release # require manual approval in repo settings
-    timeout-minutes: 15
+    environment: release # only tags matching v* may deploy to it (repo settings)
+    timeout-minutes: 20
     permissions:
-      contents: read
-      id-token: write # npm provenance
+      contents: write # GitHub release
+      id-token: write # trusted publishing (Marketplace, npm)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -25,19 +31,54 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: The tag must match the extension version
+        run: |
+          v=$(node -p "require('./packages/vscode/package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "::error::Tag is $GITHUB_REF_NAME but the extension is $v"; exit 1; fi
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm coverage
-      - name: Publish to npm (with provenance)
-        run: pnpm --filter multiseat-for-claude-code publish --access public --provenance --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: Build the exact .vsix that gets published
+
+      - name: Build the .vsix
         run: pnpm --filter multiseat-for-claude-code-vscode run package
-      - name: Publish that .vsix to the VS Code Marketplace
+
+      - name: VS Code Marketplace (trusted publishing)
         working-directory: packages/vscode
-        run: pnpm exec vsce publish --no-dependencies --packagePath "$(ls ./*.vsix)"
+        run: pnpm exec vsce publish --oidc --no-dependencies --skip-duplicate --packagePath ./*.vsix
+
+      - name: Open VSX (Cursor, VSCodium)
+        working-directory: packages/vscode
+        run: npx -y ovsx@1.4.0 publish --skip-duplicate --packagePath ./*.vsix
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+
+      - name: npm (trusted publishing; only when the CLI version is new)
+        run: |
+          v=$(node -p "require('./packages/cli/package.json').version")
+          if npm view "multiseat-for-claude-code@$v" version >/dev/null 2>&1; then
+            echo "multiseat-for-claude-code@$v is already on npm, skipping"
+            exit 0
+          fi
+          pnpm --filter multiseat-for-claude-code pack --pack-destination "$RUNNER_TEMP"
+          npx -y npm@11.21.3 publish "$RUNNER_TEMP/multiseat-for-claude-code-$v.tgz" --access public
+
+      - name: GitHub release with the .vsix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "Release exists, skipping"; exit 0; fi
+          v="${GITHUB_REF_NAME#v}"
+          awk -v h="## $v" '$0 == h { p = 1; next } /^## / { p = 0 } p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          {
+            echo '![Multiseat for Claude Code demo](https://raw.githubusercontent.com/tolgakurtulus/multiseat-for-claude-code/main/docs/demo/demo.gif)'
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+            echo
+            echo '## Install'
+            echo
+            echo '- VS Code: [Marketplace](https://marketplace.visualstudio.com/items?itemName=tolgakurtulus.multiseat-for-claude-code-vscode), or the attached `.vsix`'
+            echo '- Cursor / VSCodium: [Open VSX](https://open-vsx.org/extension/tolgakurtulus/multiseat-for-claude-code-vscode)'
+            echo '- CLI: `npm install -g multiseat-for-claude-code`'
+          } > "$RUNNER_TEMP/body.md"
+          gh release create "$GITHUB_REF_NAME" packages/vscode/*.vsix --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/body.md" --verify-tag
