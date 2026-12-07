@@ -87,14 +87,29 @@ export interface PickExtras {
 export function pickItems(accounts: AccountInfo[], showEmail: boolean, x: PickExtras = {}): PickItem[] {
   const now = x.now ?? Date.now();
   // Shared accounts keep their chats in the default account's folder, so its count includes theirs.
-  const pooled = accounts.some((a) => !a.isDefault && a.sessions === "shared");
+  const pooled = accounts.filter((a) => !a.isDefault && a.sessions === "shared").map((a) => a.name);
   return accounts.map((a) => {
     const icon = styleOf(x.styles, a.name).icon;
     const st = x.stats?.[a.name];
-    const sessions = a.isDefault ? (st ? `${statsText(st, now)}${pooled ? " (incl. shared accounts)" : ""}` : null) : a.sessions === "shared" ? "sessions: shared" : `sessions: isolated${st ? `, ${statsText(st, now)}` : ""}`;
+    const sessions = a.isDefault
+      ? st
+        ? `${statsText(st, now)}${pooled.length > 0 ? ` (with ${pooled.join(", ")})` : ""}`
+        : null
+      : a.sessions === "shared"
+        ? "chats shared with default"
+        : `own chats${st ? `: ${statsText(st, now)}` : ""}`;
+    // Two accounts signed in with the same e-mail are easy to mix up; say so.
+    const twin = showEmail && a.email ? accounts.find((o) => o !== a && o.email === a.email) : undefined;
     return {
       label: `${a.active ? "$(check) " : ""}${icon ? `$(${icon}) ` : ""}${a.name}`,
-      description: [showEmail ? a.email : null, sessions, x.pinned === a.name ? "$(pin) this folder" : null].filter(Boolean).join("  ·  "),
+      description: [
+        showEmail ? a.email : null,
+        twin ? `$(warning) same login as ${twin.name}` : null,
+        sessions,
+        x.pinned === a.name ? "$(pin) this folder" : null,
+      ]
+        .filter(Boolean)
+        .join("  ·  "),
       detail: a.dirExists ? a.dir : `${a.dir}  (folder missing)`,
       account: a.name,
     };

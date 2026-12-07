@@ -61,7 +61,10 @@ describe("logic", () => {
     ];
     expect(pickItems(acc, true)[0]).toMatchObject({ label: "$(check) default", description: "a@b.c", account: "default" });
     expect(pickItems(acc, false)[0]?.description).toBe("");
-    expect(pickItems(acc, true)[1]).toMatchObject({ description: "sessions: isolated", detail: "/w  (folder missing)" });
+    expect(pickItems(acc, true)[1]).toMatchObject({ description: "own chats", detail: "/w  (folder missing)" });
+    const twins = pickItems([acc[0]!, { ...acc[1]!, email: "a@b.c" }], true);
+    expect(twins[1]?.description).toBe("a@b.c  ·  $(warning) same login as default  ·  own chats");
+    expect(pickItems([acc[0]!, { ...acc[1]!, email: "a@b.c" }], false)[1]?.description).toBe("own chats");
     const now = Date.UTC(2026, 0, 10);
     const x = pickItems(acc, false, {
       styles: { w: { icon: "briefcase" } },
@@ -70,10 +73,10 @@ describe("logic", () => {
       now,
     });
     expect(x[0]).toMatchObject({ label: "$(check) default", description: "1 chat, last 3h ago" });
-    expect(pickItems([acc[0]!, { ...acc[1]!, sessions: "shared" }], false, { stats: { default: { sessions: 2, lastUsed: null } } })[0]?.description).toBe("2 chats (incl. shared accounts)");
-    expect(x[1]).toMatchObject({ label: "$(briefcase) w", description: "sessions: isolated, no chats yet  ·  $(pin) this folder" });
+    expect(pickItems([acc[0]!, { ...acc[1]!, sessions: "shared" }], false, { stats: { default: { sessions: 2, lastUsed: null } } })[0]?.description).toBe("2 chats (with w)");
+    expect(x[1]).toMatchObject({ label: "$(briefcase) w", description: "own chats: no chats yet  ·  $(pin) this folder" });
     const shared = [{ ...acc[1]!, sessions: "shared" as const }];
-    expect(pickItems(shared, false, { stats: { w: { sessions: 9, lastUsed: now } } })[0]?.description).toBe("sessions: shared");
+    expect(pickItems(shared, false, { stats: { w: { sessions: 9, lastUsed: now } } })[0]?.description).toBe("chats shared with default");
   });
   it("styleOf / relTime / statsText", () => {
     expect(styleOf(undefined, "w")).toEqual({});
@@ -520,6 +523,16 @@ describe("extension", () => {
     expect(state.warnings.at(-1)).toContain("account setting will be cleared");
     expect(state.workspace.has("multiseat.folderAccount")).toBe(false);
   });
+  it("picker puts the active account first under its own heading and names it in the title", async () => {
+    activate(ctx() as never);
+    addAccount(sb.env, "aa");
+    const zz = addAccount(sb.env, "zz").account.dir;
+    state.user.set(KEY, [{ name: "CLAUDE_CONFIG_DIR", value: zz }]);
+    state.quickPicks.push(undefined);
+    await cmd("multiseat.switch")();
+    const rows = state.pickerItems[0] as { label: string; account?: string; kind?: number }[];
+    expect(rows.slice(0, 5).map((r) => (r.kind === -1 ? `-- ${r.label}` : r.account))).toEqual(["-- active now", "zz", "-- switch to", "default", "aa"]);
+  });
   it("picker shows chat counts for accounts with their own history only", async () => {
     activate(ctx() as never);
     addAccount(sb.env, "shared1");
@@ -528,8 +541,8 @@ describe("extension", () => {
     await cmd("multiseat.switch")();
     const rows = state.pickerItems[0] as { account?: string; description?: string }[];
     expect(rows.find((r) => r.account === "default")?.description).toMatch(/1 chat, last /);
-    expect(rows.find((r) => r.account === "shared1")?.description).toContain("sessions: shared");
-    expect(rows.find((r) => r.account === "solo")?.description).toContain("sessions: isolated, no chats yet");
+    expect(rows.find((r) => r.account === "shared1")?.description).toContain("chats shared with default");
+    expect(rows.find((r) => r.account === "solo")?.description).toContain("own chats: no chats yet");
   });
   it("doctor offers automatic fixes: sessions (after the close-windows modal) and profile alignment", async () => {
     activate(ctx() as never);

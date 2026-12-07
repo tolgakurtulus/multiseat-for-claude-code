@@ -134,11 +134,11 @@ type PickResult = { item?: AcctItem; title?: TitleAct; act?: { kind: ItemAct; it
  * buttons (sessions, rename, remove). A button click closes the picker and reports what was clicked, so the
  * caller can run the action and reopen an up-to-date picker.
  */
-function pickAccount(items: AcctItem[], withPin: boolean): Promise<PickResult> {
+function pickAccount(items: AcctItem[], withPin: boolean, active: string | null): Promise<PickResult> {
   return new Promise((resolve) => {
     const qp = vscode.window.createQuickPick<AcctItem>();
-    qp.title = "Switch Claude Code account";
-    qp.placeholder = "Select an account (you stay signed in to all of them)";
+    qp.title = active ? `Claude Code account: ${active}` : "Switch Claude Code account";
+    qp.placeholder = "Pick an account to switch to (you stay signed in to all of them)";
     qp.matchOnDetail = true;
     qp.items = items;
     const buttons: ActButton<TitleAct>[] = [{ iconPath: new vscode.ThemeIcon("add"), tooltip: "Add new account", act: "add" }];
@@ -263,11 +263,17 @@ export function activate(context: vscode.ExtensionContext): void {
               ];
           return { label: p.label, description: p.description, detail: p.detail, account: p.account, mode: a.sessions, buttons };
         });
-        rows.push(
-          { label: "", kind: vscode.QuickPickItemKind.Separator },
+        // The active account goes first under its own heading, so the highlighted row is never mistaken for it.
+        const activeRow = rows.find((r) => r.account === cur);
+        const others = rows.filter((r) => r !== activeRow);
+        const sep = (label: string): AcctItem => ({ label, kind: vscode.QuickPickItemKind.Separator });
+        const shown: AcctItem[] = [
+          ...(activeRow ? [sep("active now"), activeRow] : []),
+          ...(others.length > 0 ? [sep(activeRow ? "switch to" : "accounts"), ...others] : []),
+          sep(""),
           { label: "$(add) Add new account…", description: "choose a name and whether sessions are shared", add: true },
-        );
-        const res = await pickAccount(rows, !!vscode.workspace.workspaceFolders?.length);
+        ];
+        const res = await pickAccount(shown, !!vscode.workspace.workspaceFolders?.length, activeRow ? cur : null);
         if (res.title === "add") {
           await cmdAdd();
           return;
