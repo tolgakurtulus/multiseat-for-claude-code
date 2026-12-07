@@ -2,7 +2,7 @@
   "name": "multiseat-for-claude-code-vscode",
   "displayName": "Multiseat for Claude Code",
   "description": "Switch between multiple Claude Code accounts without signing out. Unofficial; not affiliated with Anthropic.",
-  "version": "0.1.2",
+  "version": "0.1.4",
   "publisher": "tolgakurtulus",
   "icon": "images/icon.png",
   "private": true,
@@ -42,6 +42,22 @@
         "title": "Multiseat: Add Account"
       },
       {
+        "command": "multiseat.rename",
+        "title": "Multiseat: Rename Account"
+      },
+      {
+        "command": "multiseat.remove",
+        "title": "Multiseat: Remove Account"
+      },
+      {
+        "command": "multiseat.folderAccount",
+        "title": "Multiseat: Use an Account for This Folder"
+      },
+      {
+        "command": "multiseat.style",
+        "title": "Multiseat: Set Account Icon and Color"
+      },
+      {
         "command": "multiseat.sessions",
         "title": "Multiseat: Change Session Sharing for an Account"
       },
@@ -62,6 +78,37 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show each account's e-mail address in the picker. Only the e-mail field of `.claude.json` is read; credentials are never opened."
+        },
+        "multiseat.accountStyles": {
+          "type": "object",
+          "default": {},
+          "scope": "application",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "type": "string",
+                "description": "Codicon id, e.g. briefcase, home, rocket."
+              },
+              "color": {
+                "type": "string",
+                "description": "#rrggbb or a theme color id such as charts.red."
+              }
+            }
+          },
+          "markdownDescription": "Status bar icon and color per account, e.g. `{ \"work\": { \"icon\": \"briefcase\", \"color\": \"charts.blue\" } }`. Easiest to set with **Multiseat: Set Account Icon and Color**."
+        },
+        "multiseat.folderAccount": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "markdownDescription": "Account this folder should use (an account name, or `default`). Put it in the folder's `.vscode/settings.json` (or use **Multiseat: Use an Account for This Folder**); opening the folder then offers to switch. The switch is user-level, so other windows of the same profile switch too."
+        },
+        "multiseat.autoSwitchFolderAccount": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "markdownDescription": "Switch to a folder's `multiseat.folderAccount` without asking. Only read from user settings, so a cloned repository cannot turn it on."
         }
       }
     }
