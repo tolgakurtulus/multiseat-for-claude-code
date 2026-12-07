@@ -95,6 +95,50 @@ export function shareConfig(env: Env, dir: string): SessionChange[] {
   return out;
 }
 
+export interface SessionStats {
+  /** Number of saved conversations (`projects/<project>/<id>.jsonl`). */
+  sessions: number;
+  /** Most recent modification time of any of them (ms since epoch), null when there are none. */
+  lastUsed: number | null;
+}
+
+/**
+ * Count an account's conversations and find when one was last written. Uses directory listings and
+ * file stats only: conversation contents are never opened, and credentials are never touched.
+ */
+export function sessionStats(env: Env, dir: string): SessionStats {
+  const p = pathFor(env);
+  const root = p.join(dir, "projects");
+  let sessions = 0;
+  let lastUsed: number | null = null;
+  let projects: fs.Dirent[];
+  try {
+    projects = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    return { sessions, lastUsed };
+  }
+  for (const proj of projects) {
+    if (!proj.isDirectory()) continue;
+    let files: fs.Dirent[];
+    try {
+      files = fs.readdirSync(p.join(root, proj.name), { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const f of files) {
+      if (!f.isFile() || !f.name.endsWith(".jsonl")) continue;
+      sessions++;
+      try {
+        const m = fs.statSync(p.join(root, proj.name, f.name)).mtimeMs;
+        if (lastUsed === null || m > lastUsed) lastUsed = m;
+      } catch {
+        /* deleted while we looked */
+      }
+    }
+  }
+  return { sessions, lastUsed };
+}
+
 /** Current state of an account's session folders. */
 export function detectSessionMode(env: Env, dir: string): SessionMode {
   const p = pathFor(env);

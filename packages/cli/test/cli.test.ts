@@ -74,6 +74,19 @@ describe("cli", () => {
     expect(r.code).toBe(0);
     expect(r.out).toContain("/logout");
   });
+  it("rename keeps the folder and the active account; validates names", async () => {
+    sb = makeSandbox();
+    seedDefault(sb);
+    await run(["add", "work"]);
+    await run(["use", "work"]);
+    const r = await run(["mv", "work", "job"]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain(".claude-work");
+    expect((await run(["status"])).out).toContain("Active account: job");
+    expect((await run(["rename", "job"])).err).toContain("Usage: multiseat rename");
+    expect((await run(["rename", "job", "default"])).err).toContain("reserved");
+    expect((await run(["rename", "nope", "x"])).err).toContain("Unknown account");
+  });
   it("--editor filters targets and rejects unknown editors", async () => {
     sb = makeSandbox();
     await run(["add", "work"]);

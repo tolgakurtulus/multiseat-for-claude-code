@@ -157,6 +157,25 @@ export function removeAccount(env: Env, name: string): { dir: string } {
   return { dir: rec.dir };
 }
 
+/**
+ * Give an account a new name. Only the registry key changes: the folder (and the login stored in it) stays
+ * where it is, and settings files point at the folder, not the name, so an active account stays active.
+ */
+export function renameAccount(env: Env, from: string, to: string): { dir: string } {
+  const reg = loadRegistry(env);
+  const rec = reg.accounts[from];
+  if (!rec) throw new MultiseatError("UNKNOWN_ACCOUNT", `Unknown account "${from}"`);
+  validateName(to);
+  if (to === from) return { dir: rec.dir };
+  if (reg.accounts[to]) throw new MultiseatError("ACCOUNT_EXISTS", `Account "${to}" already exists`);
+  // Rebuild so the renamed account keeps its position in the file.
+  const accounts: Registry["accounts"] = {};
+  for (const [name, r] of Object.entries(reg.accounts)) accounts[name === from ? to : name] = r;
+  reg.accounts = accounts;
+  saveRegistry(env, reg);
+  return { dir: rec.dir };
+}
+
 export function setSessions(env: Env, name: string, mode: SessionMode, opts: { copy?: boolean } = {}): SessionChange[] {
   const reg = loadRegistry(env);
   const rec = reg.accounts[name];

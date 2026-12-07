@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { ENV_KEY, addAccount, currentAccount, loadRegistry, migrateLegacy, readConfigDir, runDoctor, useAccount, saveRegistry, readEmail, hasLegacyBlock } from "../src/index.js";
+import { ENV_KEY, addAccount, applyFix, currentAccount, loadRegistry, migrateLegacy, readConfigDir, runDoctor, useAccount, saveRegistry, readEmail, hasLegacyBlock } from "../src/index.js";
 import { isWin, makeSandbox, seedDefault, type Sandbox } from "./helpers.js";
 
 let sb: Sandbox;
@@ -108,6 +108,8 @@ describe("doctor", () => {
     useAccount(sb.env, "work");
     sb.write(sb.profileSettings, "{}");
     expect(levels(sb)).toContain("warn:consistency:Code");
+    expect(runDoctor(sb.env).find((c) => c.id === "consistency:Code")?.action).toEqual({ kind: "align", editor: "Code" });
+    expect(() => applyFix(sb.env, { kind: "align", editor: "Code" })).toThrow(/choose an account/);
     sb.write(sb.settings, `{"${ENV_KEY}":[{"name":"CLAUDE_CONFIG_DIR","value":"/nowhere"}]}`);
     sb.write(sb.profileSettings, `{"${ENV_KEY}":[{"name":"CLAUDE_CONFIG_DIR","value":"/nowhere"}]}`);
     expect(runDoctor(sb.env).find((c) => c.id === "consistency")?.message).toMatch(/not a registered/);
@@ -131,6 +133,13 @@ describe("doctor", () => {
     expect(l).toContain("warn:link:b:projects");
     expect(l).toContain("warn:link:c:file-history");
     expect(l).toContain("error:link:c:projects");
+    const checks = runDoctor(sb.env);
+    expect(checks.find((x) => x.id === "dir:a")?.action).toBeUndefined(); // a missing folder stays manual
+    expect(checks.find((x) => x.id === "link:b:projects")?.action).toEqual({ kind: "sessions", account: "b", mode: "isolated" });
+    expect(checks.find((x) => x.id === "link:c:projects")?.action).toEqual({ kind: "sessions", account: "c", mode: "shared" });
+    expect(applyFix(sb.env, { kind: "sessions", account: "b", mode: "isolated" })).toBe("sessions b isolated");
+    expect(applyFix(sb.env, { kind: "sessions", account: "c", mode: "shared" })).toBe("sessions c shared");
+    expect(levels(sb).filter((x) => x.includes(":link:"))).toEqual([]);
   });
   it.skipIf(isWin)("flags loose permissions (folder, credentials file, state dir) without opening the credentials", () => {
     sb = makeSandbox();
@@ -142,6 +151,10 @@ describe("doctor", () => {
     expect(l).toContain("warn:perm:a");
     expect(l).toContain("error:cred:a");
     expect(l).toContain("warn:state-perm");
+    // every one of them comes with an automatic fix that clears it
+    for (const c of runDoctor(sb.env)) if (c.action) applyFix(sb.env, c.action);
+    expect(levels(sb).filter((x) => x.startsWith("warn") || x.startsWith("error"))).toEqual([]);
+    expect(fs.statSync(path.join(a.dir, ".credentials.json")).mode & 0o777).toBe(0o600);
   });
   it("does not complain about an unused registry entry for a default-only machine", () => {
     sb = makeSandbox();

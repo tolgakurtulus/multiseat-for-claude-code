@@ -8,6 +8,7 @@ import {
   listAccounts,
   migrateLegacy,
   removeAccount,
+  renameAccount,
   resolveAccountDir,
   summarizeActive,
   runDoctor,
@@ -77,6 +78,7 @@ Commands:
       --editor <name>          Only this editor (e.g. code, cursor, vscodium); default: all detected
   sessions <name> <shared|isolated> [--copy]
                                Change how an account stores sessions
+  rename <old> <new>           Rename an account (its folder and login stay where they are)
   remove <name>                Forget an account (its folder and login are left untouched)
   env <name|default> [--shell posix|fish|powershell|cmd]
                                Print a statement that selects the account in a terminal
@@ -174,6 +176,13 @@ export async function main(argv: string[], env: Env, io: IO): Promise<number> {
         for (const t of r.targets) line(io, `${t.changed ? (r.dryRun ? "would update" : "updated     ") : "unchanged   "}  ${t.target.editor} / ${t.target.scope}`);
         line(io, `${r.dryRun ? "[dry run] " : ""}Active account: ${r.account}`);
         if (!r.dryRun) line(io, "Now reload VS Code: Cmd/Ctrl+Shift+P -> Developer: Reload Window");
+        return 0;
+      }
+      case "rename":
+      case "mv": {
+        need(args, 2, "rename <old> <new>");
+        const r = renameAccount(env, args[0] as string, args[1] as string);
+        line(io, `Renamed "${args[0]}" to "${args[1]}". Its folder did not move: ${r.dir}`);
         return 0;
       }
       case "remove":

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { ENV_KEY, MultiseatError, addAccount, currentAccount, inspectTargets, listAccounts, loadRegistry, readConfigDir, registryFile, removeAccount, resolveAccountDir, setSessions, useAccount, saveRegistry, backupDirectory } from "../src/index.js";
+import { ENV_KEY, MultiseatError, addAccount, renameAccount, sessionStats, currentAccount, inspectTargets, listAccounts, loadRegistry, readConfigDir, registryFile, removeAccount, resolveAccountDir, setSessions, useAccount, saveRegistry, backupDirectory } from "../src/index.js";
 import { SETTINGS_CRLF, SETTINGS_LF, isWin, makeSandbox, seedDefault, type Sandbox } from "./helpers.js";
 
 let sb: Sandbox;
@@ -104,6 +104,43 @@ describe("add / list / remove", () => {
     expect(removeAccount(sb.env, "work").dir).toBe(r.account.dir);
     expect(fs.existsSync(r.account.dir)).toBe(true);
     expect(code(() => removeAccount(sb.env, "work"))).toBe("UNKNOWN_ACCOUNT");
+  });
+  it("rename changes only the registry key: folder, order, settings and active state are kept", () => {
+    sb = makeSandbox();
+    seedDefault(sb);
+    const a = addAccount(sb.env, "a");
+    addAccount(sb.env, "b", { sessions: "isolated" });
+    addAccount(sb.env, "c");
+    useAccount(sb.env, "b");
+    const before = sb.read(sb.settings);
+    expect(renameAccount(sb.env, "b", "bee")).toEqual({ dir: path.join(sb.home, ".claude-b") });
+    const reg = loadRegistry(sb.env);
+    expect(Object.keys(reg.accounts)).toEqual(["a", "bee", "c"]);
+    expect(reg.accounts["bee"]).toEqual({ dir: path.join(sb.home, ".claude-b"), sessions: "isolated", shareConfig: true });
+    expect(sb.read(sb.settings)).toBe(before);
+    expect(currentAccount(sb.env)).toBe("bee");
+    expect(fs.existsSync(path.join(sb.home, ".claude-bee"))).toBe(false);
+    expect(renameAccount(sb.env, "a", "a")).toEqual({ dir: a.account.dir });
+    expect(code(() => renameAccount(sb.env, "a", "c"))).toBe("ACCOUNT_EXISTS");
+    expect(code(() => renameAccount(sb.env, "a", "default"))).toBe("RESERVED_NAME");
+    expect(code(() => renameAccount(sb.env, "a", "../x"))).toBe("INVALID_NAME");
+    expect(code(() => renameAccount(sb.env, "zz", "y"))).toBe("UNKNOWN_ACCOUNT");
+  });
+  it("sessionStats counts conversations by file stats only", () => {
+    sb = makeSandbox();
+    seedDefault(sb);
+    expect(sessionStats(sb.env, path.join(sb.home, "nowhere"))).toEqual({ sessions: 0, lastUsed: null });
+    sb.write(path.join(sb.def, "projects", "-proj", "s2.jsonl"), "{}\n");
+    sb.write(path.join(sb.def, "projects", "-other", "s3.jsonl"), "{}\n");
+    sb.write(path.join(sb.def, "projects", "-other", "notes.txt"), "x");
+    sb.write(path.join(sb.def, "projects", "stray.jsonl"), "{}\n");
+    const t = new Date("2026-01-02T03:04:05Z");
+    fs.utimesSync(path.join(sb.def, "projects", "-other", "s3.jsonl"), t, new Date(Date.now() + 60_000));
+    const s = sessionStats(sb.env, sb.def);
+    expect(s.sessions).toBe(3);
+    expect(s.lastUsed).toBeGreaterThan(Date.now());
+    const shared = addAccount(sb.env, "work");
+    expect(sessionStats(sb.env, shared.account.dir).sessions).toBe(3); // through the link
   });
   it("resolveAccountDir", () => {
     sb = makeSandbox();

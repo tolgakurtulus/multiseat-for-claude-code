@@ -1,19 +1,29 @@
 import fs from "node:fs";
-import { inspectTargets, summarizeActive } from "./accounts.js";
+import { inspectTargets, setSessions, summarizeActive } from "./accounts.js";
 import { detectEditors } from "./editors.js";
 import { defaultConfigDir, pathFor, registryFile } from "./env.js";
 import { isDanglingLink, isLinkedTo, SESSION_ITEMS } from "./links.js";
 import { loadRegistry } from "./registry.js";
 import { readText } from "./fsx.js";
 import { hasLegacyBlock } from "./settings.js";
-import type { Env } from "./types.js";
+import type { Env, SessionMode } from "./types.js";
 
 export type Level = "ok" | "info" | "warn" | "error";
+/** A fix that a program can apply without asking the user anything else. */
+export type FixAction =
+  | { kind: "chmod"; path: string; mode: number }
+  | { kind: "sessions"; account: string; mode: SessionMode }
+  /** Make every settings file of one editor agree; the caller decides on which account. */
+  | { kind: "align"; editor: string };
+
 export interface Check {
   id: string;
   level: Level;
   message: string;
+  /** Human-readable fix (a command to run). */
   fix?: string;
+  /** Present when the fix can be applied automatically. */
+  action?: FixAction;
 }
 
 function modeOf(f: string): number | null {
@@ -27,8 +37,11 @@ function modeOf(f: string): number | null {
 /** Read-only health check. Looks at file modes and link targets only; never opens credential files. */
 export function runDoctor(env: Env): Check[] {
   const checks: Check[] = [];
-  const add = (id: string, level: Level, message: string, fix?: string): void => {
-    checks.push(fix ? { id, level, message, fix } : { id, level, message });
+  const add = (id: string, level: Level, message: string, fix?: string, action?: FixAction): void => {
+    const c: Check = { id, level, message };
+    if (fix) c.fix = fix;
+    if (action) c.action = action;
+    checks.push(c);
   };
   const p = pathFor(env);
   const posix = env.platform !== "win32";
@@ -59,7 +72,7 @@ export function runDoctor(env: Env): Check[] {
   for (const [editor, set] of byEditor) {
     if (set.size > 1) {
       inconsistent = true;
-      add(`consistency:${editor}`, "warn", `${editor}: its profiles disagree on the active account (${[...set].join(", ")})`, "Run: multiseat use <account> to align them.");
+      add(`consistency:${editor}`, "warn", `${editor}: its profiles disagree on the active account (${[...set].join(", ")})`, "Run: multiseat use <account> to align them.", { kind: "align", editor });
     }
   }
   if (readable.some((s) => s.account === "unknown")) {
@@ -78,22 +91,39 @@ export function runDoctor(env: Env): Check[] {
     }
     if (posix) {
       const m = modeOf(rec.dir);
-      if (m !== null && (m & 0o077) !== 0) add(`perm:${name}`, "warn", `[${name}] folder is accessible by other users (mode ${m.toString(8)})`, `chmod 700 ${rec.dir}`);
+      if (m !== null && (m & 0o077) !== 0) add(`perm:${name}`, "warn", `[${name}] folder is accessible by other users (mode ${m.toString(8)})`, `chmod 700 ${rec.dir}`, { kind: "chmod", path: rec.dir, mode: 0o700 });
       const c = modeOf(p.join(rec.dir, ".credentials.json"));
-      if (c !== null && (c & 0o077) !== 0) add(`cred:${name}`, "error", `[${name}] .credentials.json is readable by others (mode ${c.toString(8)})`, `chmod 600 ${p.join(rec.dir, ".credentials.json")}`);
+      if (c !== null && (c & 0o077) !== 0) add(`cred:${name}`, "error", `[${name}] .credentials.json is readable by others (mode ${c.toString(8)})`, `chmod 600 ${p.join(rec.dir, ".credentials.json")}`, { kind: "chmod", path: p.join(rec.dir, ".credentials.json"), mode: 0o600 });
     }
     for (const item of SESSION_ITEMS) {
       const dst = p.join(rec.dir, item);
-      if (isDanglingLink(dst)) add(`link:${name}:${item}`, "error", `[${name}] ${item} is a broken link`, `multiseat sessions ${name} ${rec.sessions}`);
-      else if (rec.sessions === "shared" && !isLinkedTo(dst, p.join(base, item))) add(`link:${name}:${item}`, "warn", `[${name}] ${item} is not linked to the default account but mode is "shared"`, `multiseat sessions ${name} shared`);
-      else if (rec.sessions === "isolated" && isLinkedTo(dst, p.join(base, item))) add(`link:${name}:${item}`, "warn", `[${name}] ${item} is linked but mode is "isolated"`, `multiseat sessions ${name} isolated`);
+      if (isDanglingLink(dst)) add(`link:${name}:${item}`, "error", `[${name}] ${item} is a broken link`, `multiseat sessions ${name} ${rec.sessions}`, { kind: "sessions", account: name, mode: rec.sessions });
+      else if (rec.sessions === "shared" && !isLinkedTo(dst, p.join(base, item))) add(`link:${name}:${item}`, "warn", `[${name}] ${item} is not linked to the default account but mode is "shared"`, `multiseat sessions ${name} shared`, { kind: "sessions", account: name, mode: "shared" });
+      else if (rec.sessions === "isolated" && isLinkedTo(dst, p.join(base, item))) add(`link:${name}:${item}`, "warn", `[${name}] ${item} is linked but mode is "isolated"`, `multiseat sessions ${name} isolated`, { kind: "sessions", account: name, mode: "isolated" });
     }
   }
   if (posix) {
     const sd = p.dirname(registryFile(env));
     const m = modeOf(sd);
-    if (m !== null && (m & 0o077) !== 0) add("state-perm", "warn", `Multiseat state folder is accessible by other users (mode ${m.toString(8)})`, `chmod 700 ${sd}`);
+    if (m !== null && (m & 0o077) !== 0) add("state-perm", "warn", `Multiseat state folder is accessible by other users (mode ${m.toString(8)})`, `chmod 700 ${sd}`, { kind: "chmod", path: sd, mode: 0o700 });
   }
   if (!checks.some((c) => c.level === "warn" || c.level === "error")) add("summary", "ok", "No problems found");
   return checks;
+}
+
+/**
+ * Apply a doctor fix that needs no further input. "align" needs an account choice and an editor's
+ * settings files, so the caller handles it (e.g. with `useAccount`); it is rejected here.
+ */
+export function applyFix(env: Env, action: FixAction): string {
+  switch (action.kind) {
+    case "chmod":
+      fs.chmodSync(action.path, action.mode);
+      return `chmod ${action.mode.toString(8)} ${action.path}`;
+    case "sessions":
+      setSessions(env, action.account, action.mode);
+      return `sessions ${action.account} ${action.mode}`;
+    default:
+      throw new Error(`"${action.kind}" fixes need the caller to choose an account`);
+  }
 }
