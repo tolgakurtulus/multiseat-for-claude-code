@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+- VS Code extension only (the CLI stays at 0.1.4): the picker shows the active account first under an **active now** heading and names it in its title, so the highlighted row is no longer mistaken for the active one.
+- The picker flags two accounts signed in with the same e-mail (**same login as …**), and the default account's chat count names the shared accounts it includes.
+- Releases are published from GitHub Actions with trusted publishing.
+
 ## 0.1.4
 
 - The CLI moves to 0.1.4 together with the extension (it stayed at 0.1.1 for 0.1.2 and 0.1.3). The extension is now also on Open VSX, for Cursor and VSCodium.
