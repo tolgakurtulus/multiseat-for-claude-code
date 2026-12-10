@@ -14,7 +14,7 @@
     "package:vsix": "pnpm --filter ./packages/vscode run package"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.11",
     "@types/vscode": "^1.146.0",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.25.0",
