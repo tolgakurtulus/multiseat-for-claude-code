@@ -120,7 +120,7 @@
   },
   "devDependencies": {
     "@multiseat/core": "workspace:*",
-    "@types/vscode": "^1.90.0",
+    "@types/vscode": "^1.150.0",
     "@vscode/vsce": "^4.1.1"
   },
   "repository": {
